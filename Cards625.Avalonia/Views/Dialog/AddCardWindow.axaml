@@ -1,0 +1,31 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="Cards625.Avalonia.Views.Dialog.AddCardWindow"
+        Title="Add Card"
+		CanResize="False"
+		
+		Width="300" Height="175"
+        WindowStartupLocation="CenterOwner">
+
+	<StackPanel>
+		<Panel IsVisible="{Binding IsOnline}" Margin="5">
+			<TextBox Watermark="URL" Text="{Binding Url}"></TextBox>
+		</Panel>
+		<Panel IsVisible="{Binding !IsOnline}" Margin="5">
+			<Button Content="Open" Command="{Binding OpenFileCommand}"/>
+			<TextBox Text="{Binding Path}" IsEnabled="false" Margin="60, 0, 0, 0"/>
+		</Panel>
+		<TextBox Watermark="Name" Text="{Binding Name}" Margin="5"/>
+		<ComboBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch" Margin="5">
+			<ComboBox.ItemTemplate>
+				<DataTemplate>
+					<TextBlock Text="{Binding Name}"/>
+				</DataTemplate>
+			</ComboBox.ItemTemplate>
+		</ComboBox>
+		<Button Command="{Binding AddCardCommand}" IsEnabled="{Binding !AreFieldsEmpty}" HorizontalAlignment="Center" Margin="5">Add</Button>
+	</StackPanel>
+</Window>

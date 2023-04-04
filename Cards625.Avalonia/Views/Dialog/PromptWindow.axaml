@@ -1,0 +1,17 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="Cards625.Avalonia.Views.Dialog.PromptWindow"
+        Title="{Binding Header}"
+		
+		Width="200" Height="100"
+        WindowStartupLocation="CenterOwner"
+		CanResize="False">
+
+    <DockPanel>
+        <TextBox Text="{Binding Text}" Watermark="{Binding Placeholder}" Margin="10" DockPanel.Dock="Top"/>
+        <Button Command="{Binding ApplyCommand}" IsEnabled="{Binding IsFieldNotEmpty}" IsDefault="True" Content="{Binding ButtonText}" HorizontalAlignment="Center" Margin="10"></Button>
+    </DockPanel>
+</Window>

@@ -1,0 +1,29 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Cards625.Avalonia.Views.CardItemView">
+
+	<StackPanel Spacing="5" Width="100" Margin="10">
+		<StackPanel.ContextMenu>
+			<ContextMenu Name="ContextMenu">
+				<MenuItem Header="Rename" Command="{Binding RenameCommand}" CommandParameter="{Binding This}"/>
+				<MenuItem Header="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding This}"/>
+				<MenuItem Header="Change Category" Command="{Binding ChangeCategoryCommand}" CommandParameter="{Binding This}"/>
+			</ContextMenu>
+		</StackPanel.ContextMenu>
+		<Button Command="{Binding OpenCardCommand}" CommandParameter="{Binding This}">
+			<Button.Template>
+				<ControlTemplate TargetType="{x:Type Button}">
+					<Border CornerRadius="10" ClipToBounds="True">
+						<Panel>
+							<Image Width="100" Height="100" Stretch="Uniform" Source="{Binding Image}"/>
+						</Panel>
+					</Border>								
+				</ControlTemplate>
+			</Button.Template>
+		</Button>
+		<TextBlock Text="{Binding Name}" HorizontalAlignment="Center" />
+	</StackPanel>
+</UserControl>
