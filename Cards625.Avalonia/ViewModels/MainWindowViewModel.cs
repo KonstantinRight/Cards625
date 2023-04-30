@@ -9,18 +9,18 @@ using Cards625.Avalonia.Framework;
 using Cards625.Core.Database;
 using Cards625.Core.Models;
 using Cards625.Avalonia.DialogParameters;
+using Cards625.Avalonia.DependencyInjection;
 
 namespace Cards625.Avalonia.ViewModels;
 
 public partial class MainWindowViewModel : ViewModelBase
 {
-    CardsContext _context = new();
-    public MainWindowViewModel(CardsContext context)
+    [Inject]
+    CardsContext _context = null!;
+    public MainWindowViewModel()
     {
-        _context = context;
-
         Categories.Insert(0, new(new() { Name = "No category" }, null, null));
-        foreach (var category in context.Categories)
+        foreach (var category in _context.Categories)
             Categories.Add(new(category, RenameCategoryCommand, DeleteCategoryCommand));
 
         SelectedCategory = Categories.First();

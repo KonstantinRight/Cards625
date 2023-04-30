@@ -2,6 +2,7 @@
 using System;
 using System.Collections.Generic;
 using CommunityToolkit.Mvvm.ComponentModel;
+using Cards625.Avalonia.DependencyInjection;
 
 namespace Cards625.Avalonia.ViewModels;
 public class ViewModelBase : ObservableObject
@@ -10,6 +11,8 @@ public class ViewModelBase : ObservableObject
     public ViewModelBase()
     {
         PropertyChanged += Handle;
+
+        DependencyFactory.InjectDependencies(this);
     }
     private void Handle(object sender, EventArgs e)
     {

@@ -11,23 +11,21 @@ using Avalonia.Media.Imaging;
 using Cards625.Core.Models;
 using Cards625.Avalonia.Framework;
 using Cards625.Avalonia.DialogParameters;
+using Cards625.Avalonia.DependencyInjection;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public partial class AddCardViewModel : ViewModelBase
 {
-    private readonly HttpClient? _httpClient;
-    private AddCardViewModel()
-    {
-        Subscribe(nameof(Name), CheckEmptyFields);
-    }
+    [Inject]
+    private readonly HttpClient _httpClient = null!;
     public AddCardViewModel(bool isOnline, IReadOnlyCollection<Category> categories, Category initialCategory)
-        : this()
     {
         Categories = categories;
-        _httpClient = ServiceLocator.Get<HttpClient>();
         selectedCategory = initialCategory;
 
         IsOnline = isOnline;
+
+        Subscribe(nameof(Name), CheckEmptyFields);
         Subscribe(nameof(Url), CheckEmptyFields);
     }
     public bool IsOnline { get; }
