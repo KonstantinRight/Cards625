@@ -29,13 +29,15 @@
 			<ListBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
 		</Panel>
 		<Panel>
-			<ItemsControl Items="{Binding SelectedCards}" IsVisible="{Binding !IsCardOpen}">
-				<ItemsControl.ItemsPanel>
-					<ItemsPanelTemplate>
-						<WrapPanel />
-					</ItemsPanelTemplate>
-				</ItemsControl.ItemsPanel>
-			</ItemsControl>
+			<ScrollViewer>				
+				<ItemsControl Items="{Binding SelectedCards}" IsVisible="{Binding !IsCardOpen}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+			</ScrollViewer>
 			<Grid IsVisible="{Binding IsCardOpen}">
 				<Grid.RowDefinitions>
 					<RowDefinition Height="Auto"/>
