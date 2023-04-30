@@ -43,8 +43,9 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             var category = new Category() { Name = name };
             _context.Categories.Add(category);
-            _context.SaveChanges();
-            Categories.Add(new(category, RenameCategoryCommand, DeleteCategoryCommand));
+            
+            if (await SaveChanges(_context))
+                Categories.Add(new(category, RenameCategoryCommand, DeleteCategoryCommand));
         }
     }
 
@@ -52,20 +53,21 @@ public partial class MainWindowViewModel : ViewModelBase
     private async Task AddCardOnline()
     {
         var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(true, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
-        AddCard(card);
+        await AddCard(card);
     }
     [RelayCommand]
     private async Task AddCardOffline()
     {
         var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(false, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
-        AddCard(card);
+        await AddCard(card);
     }
-    private void AddCard(Card? card)
+    private async Task AddCard(Card? card)
     {
         if (card != null)
         {
             _context.Cards.Add(card);
-            _context.SaveChanges();
+            if (!await SaveChanges(_context))
+                return;
 
             if (SelectedCategory == null)
                 return;
@@ -96,7 +98,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             category.Name = prompt;
             _context.Categories.Update(category.Category);
-            _context.SaveChanges();            
+            await SaveChanges(_context);
         }
     }
     [RelayCommand]
@@ -108,7 +110,7 @@ public partial class MainWindowViewModel : ViewModelBase
             SelectedCategory = Categories.First();
             Categories.Remove(category);
             _context.Categories.Remove(category.Category);
-            _context.SaveChanges();
+            await SaveChanges(_context);
         }
     }
     [RelayCommand]
@@ -120,7 +122,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             card.Name = prompt;
             _context.Cards.Update(card.Card);
-            _context.SaveChanges();
+            await SaveChanges(_context);
         }
     }
     [RelayCommand]
@@ -131,7 +133,7 @@ public partial class MainWindowViewModel : ViewModelBase
         {
             SelectedCards.Remove(card);
             _context.Cards.Remove(card.Card);
-            _context.SaveChanges();
+            await SaveChanges(_context);
         }
     }
     [RelayCommand]
@@ -147,7 +149,7 @@ public partial class MainWindowViewModel : ViewModelBase
                 card.Card.Category = category;
 
             SelectedCards.Remove(card);
-            _context.SaveChanges();
+            await SaveChanges(_context);
         }
     }
 
@@ -225,5 +227,19 @@ public partial class MainWindowViewModel : ViewModelBase
     {
         if (IsCardOpen)
             IsShowName = !IsShowName;
+    }
+
+    private async Task<bool> SaveChanges(CardsContext ctx)
+    {
+        try
+        {
+            await ctx.SaveChangesAsync();
+            return true;
+        }
+        catch (System.Exception ex)
+        {
+            await DialogRequest<object?, AlertParameters>.GetAsync(new(ex.Message));
+            return false;
+        }
     }
 }
