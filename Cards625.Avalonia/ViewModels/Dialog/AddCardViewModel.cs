@@ -18,12 +18,12 @@ public partial class AddCardViewModel : ViewModelBase
     {
         Subscribe(nameof(Name), CheckEmptyFields);
     }
-    public AddCardViewModel(bool isOnline, IReadOnlyCollection<Category> categories)
+    public AddCardViewModel(bool isOnline, IReadOnlyCollection<Category> categories, Category initialCategory)
         : this()
     {
         Categories = categories;
         _httpClient = ServiceLocator.Get<HttpClient>();
-        selectedCategory = Categories.First();
+        selectedCategory = initialCategory;
 
         IsOnline = isOnline;
         Subscribe(nameof(Url), CheckEmptyFields);

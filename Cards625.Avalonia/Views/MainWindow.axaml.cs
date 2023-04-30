@@ -14,7 +14,7 @@ public partial class MainWindow : Window
         InitializeComponent();
 
         DialogRequest<Card?, AddCardParameters>
-            .Register<AddCardWindow, AddCardViewModel>(this, (i) => new AddCardViewModel(i.IsOnline, i.Categories));
+            .Register<AddCardWindow, AddCardViewModel>(this, (i) => new AddCardViewModel(i.IsOnline, i.Categories, i.CurrentCategory));
         DialogRequest<Category?, ChangeCategoryParameters>
             .Register<ChangeCategoryWindow, ChangeCategoryViewModel>(this, (i) => new ChangeCategoryViewModel(i.Categories, i.LastCategory));
 

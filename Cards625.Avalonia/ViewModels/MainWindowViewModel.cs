@@ -51,13 +51,13 @@ public partial class MainWindowViewModel : ViewModelBase
     [RelayCommand]
     private async Task AddCardOnline()
     {
-        var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(true, Categories.Select(x => x.Category).ToList()));
+        var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(true, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
         AddCard(card);
     }
     [RelayCommand]
     private async Task AddCardOffline()
     {
-        var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(false, Categories.Select(x => x.Category).ToList()));
+        var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(false, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
         AddCard(card);
     }
     private void AddCard(Card? card)
