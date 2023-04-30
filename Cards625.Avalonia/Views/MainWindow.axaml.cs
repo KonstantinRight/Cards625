@@ -22,5 +22,7 @@ public partial class MainWindow : Window
             .Register<PromptWindow, PromptViewModel>(this, (i) => new PromptViewModel(i.Header, i.Placeholder, i.ButtonText, i.InitialValue));
         DialogRequest<bool?, ConfirmParameters>
             .Register<ConfirmWindow, ConfirmViewModel>(this, (i) => new ConfirmViewModel(i.Text));
+        DialogRequest<object?, AlertParameters>
+            .Register<AlertWindow, AlertViewModel>(this, (i) => new AlertViewModel(i.Text));
     }
 }

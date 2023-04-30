@@ -16,7 +16,7 @@ public class DialogRequest<TResponse>
         _response = response;
     }
     protected Task<TResponse> GetResultAsync()
-        => _response ?? throw new InvalidOperationException();
+        => _response ?? throw new InvalidOperationException("No answer from observers");
 
     public static async Task<TResponse> GetAsync()
     {

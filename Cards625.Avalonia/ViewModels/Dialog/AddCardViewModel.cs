@@ -1,4 +1,5 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
 using System.Net.Http;
 using System.ComponentModel;
@@ -9,6 +10,7 @@ using CommunityToolkit.Mvvm.Input;
 using Avalonia.Media.Imaging;
 using Cards625.Core.Models;
 using Cards625.Avalonia.Framework;
+using Cards625.Avalonia.DialogParameters;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public partial class AddCardViewModel : ViewModelBase
@@ -64,41 +66,52 @@ public partial class AddCardViewModel : ViewModelBase
         byte[] picture;
         if (IsOnline)
         {
-            if (!await Validate())
+            try
             {
+                picture = await _httpClient!.GetByteArrayAsync(Url);
+            }
+            catch (Exception ex)
+            {
+                await DialogRequest<object?, AlertParameters>.GetAsync(new(ex.Message));
                 Send(null);
                 return;
             }
-
-            picture = await _httpClient!.GetByteArrayAsync(Url);
         }
         else
         {
-            if (!System.IO.File.Exists(Path))
+            if (!File.Exists(Path))
             {
+                await DialogRequest<object?, AlertParameters>.GetAsync(new("File not found"));
                 Send(null);
                 return; 
             }
-            try
-            {
-                var bitmap = new Bitmap(Path);
-            }
-            catch (ArgumentException)
-            {
-                Send(null);
-                return;
-            }
-            picture = System.IO.File.ReadAllBytes(Path);
+            picture = File.ReadAllBytes(Path);
         }
-        Send(new Card() { Category = SelectedCategory, Image = picture, Name = Name });
+
+        if (ValidateImage(picture))
+            Send(new Card() { Category = SelectedCategory, Image = picture, Name = Name });
+        else
+        {
+            await DialogRequest<object?, AlertParameters>.GetAsync(new("Failed to load the image"));
+            Send(null);
+            return;
+        }
     }
 
-    private async Task<bool> Validate()
+    public bool ValidateImage(byte[] imageData)
     {
-        var response = await _httpClient!.SendAsync(new HttpRequestMessage(HttpMethod.Head, Url));
-        return response?.Content.Headers.ContentType?.MediaType?
-            .StartsWith("image/", StringComparison.OrdinalIgnoreCase) ?? false;
+        try
+        {
+            using var ms = new MemoryStream(imageData);
+            var bitmap = new Bitmap(ms);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
     }
+
     private void Send(Card? card)
     {
         if (card?.Category!.CategoryId == 0)
