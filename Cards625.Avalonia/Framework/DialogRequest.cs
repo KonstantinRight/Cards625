@@ -2,9 +2,6 @@
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using Cards625.Avalonia.ViewModels;
-using Cards625.Avalonia.ViewModels.Dialog;
-using Cards625.Avalonia.Views.Dialog;
-using Cards625.Core.Models;
 using CommunityToolkit.Mvvm.Messaging;
 
 namespace Cards625.Avalonia.Framework;
