@@ -6,9 +6,7 @@ using Avalonia.Markup.Xaml;
 using Cards625.Avalonia.ViewModels;
 using Cards625.Avalonia.Views;
 using Cards625.Core.Database;
-using Cards625.Core.Models;
 using Microsoft.EntityFrameworkCore;
-using System.Collections.Generic;
 
 namespace Cards625.Avalonia;
 public partial class App : Application
@@ -27,7 +25,7 @@ public partial class App : Application
             ExpressionObserver.DataValidators.RemoveAll(x => x is DataAnnotationsValidationPlugin);
 
             var ctx = new CardsContext();
-            ctx.Database.Migrate();            
+            ctx.Database.Migrate();
 
             desktop.MainWindow = new MainWindow
             {
