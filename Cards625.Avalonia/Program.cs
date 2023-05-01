@@ -1,5 +1,6 @@
-﻿using Avalonia;
-using System;
+﻿using System;
+using Avalonia;
+using Avalonia.ReactiveUI;
 
 namespace Cards625.Avalonia;
 
@@ -16,5 +17,6 @@ internal class Program
     public static AppBuilder BuildAvaloniaApp()
         => AppBuilder.Configure<App>()
             .UsePlatformDetect()
-            .LogToTrace();
+            .LogToTrace()
+            .UseReactiveUI();
 }

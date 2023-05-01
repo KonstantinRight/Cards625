@@ -1,23 +1,18 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using Cards625.Avalonia.Framework;
+﻿using System.Reactive;
+using ReactiveUI;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
-public partial class ConfirmViewModel : ViewModelBase
+public class ConfirmViewModel : ViewModelBase
 {
     public ConfirmViewModel(string text)
     {
         Text = text;
+
+        OkCommand = ReactiveCommand.Create(() => true);
+        CancelCommand = ReactiveCommand.Create(() => false);
     }
     public string Text { get; }
 
-    [RelayCommand]
-    private void Ok()
-    {
-        DialogResponse<bool>.Send(true);
-    }
-    [RelayCommand]
-    private void Cancel()
-    {
-        DialogResponse<bool>.Send(false);
-    }
+    public ReactiveCommand<Unit, bool> OkCommand { get; }
+    public ReactiveCommand<Unit, bool> CancelCommand { get; }
 }

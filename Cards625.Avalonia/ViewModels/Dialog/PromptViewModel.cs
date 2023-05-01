@@ -1,30 +1,32 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using Cards625.Avalonia.Framework;
+﻿using System.Reactive;
+using System.Reactive.Linq;
+using ReactiveUI;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
-public partial class PromptViewModel : ViewModelBase
+public class PromptViewModel : ViewModelBase
 {
     public PromptViewModel(string header, string placeholder, string buttonText, string initialValue)
     {
-        text = initialValue;
+        Text = initialValue;
         Header = header;
         Placeholder = placeholder;
         ButtonText = buttonText;
-        Subscribe(nameof(Text), (_, e) => IsFieldNotEmpty = !string.IsNullOrWhiteSpace(Text));
+
+        this.WhenAnyValue(x => x.Text, string.IsNullOrWhiteSpace)
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .ToProperty(this, x => x.IsFieldEmpty, out _isFieldEmpty);
+
+        ApplyCommand = ReactiveCommand.Create(() => Text);
     }
 
-    [ObservableProperty]
-    private string text = null!;
-    [ObservableProperty]
-    private bool isFieldNotEmpty = false;
+    public string Text { get => _text; set => this.RaiseAndSetIfChanged(ref _text, value); }
+    private string _text = null!;
+    public bool IsFieldEmpty { get => _isFieldEmpty.Value; }
+
+    private readonly ObservableAsPropertyHelper<bool> _isFieldEmpty;
     public string Header { get; }
     public string Placeholder { get; }
     public string ButtonText { get; }
 
-    [RelayCommand]
-    private void Apply()
-    {
-        DialogResponse<string>.Send(Text);
-    }
+    public ReactiveCommand<Unit, string> ApplyCommand { get; }
 }

@@ -2,55 +2,61 @@
 using System.IO;
 using System.Linq;
 using System.Net.Http;
-using System.ComponentModel;
+using System.Reactive;
+using System.Reactive.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
+using System.Windows.Input;
 using Avalonia.Media.Imaging;
+using ReactiveUI;
 using Cards625.Core.Models;
-using Cards625.Avalonia.Framework;
-using Cards625.Avalonia.DialogParameters;
 using Cards625.Avalonia.DependencyInjection;
+using Cards625.Core.Database;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
-public partial class AddCardViewModel : ViewModelBase
+public class AddCardViewModel : ViewModelBase
 {
     [Inject]
     private readonly HttpClient _httpClient = null!;
+    [Inject]
+    private readonly CardsContext _context = null!;
     public AddCardViewModel(bool isOnline, IReadOnlyCollection<Category> categories, Category initialCategory)
     {
+        _selectedCategory = initialCategory;
         Categories = categories;
-        selectedCategory = initialCategory;
 
         IsOnline = isOnline;
 
-        Subscribe(nameof(Name), CheckEmptyFields);
-        Subscribe(nameof(Url), CheckEmptyFields);
+        var name = this
+            .WhenAnyValue(x => x.Name, x => x.Url, x => x.Path, (name, url, path) => string.IsNullOrWhiteSpace(name)
+                                                                                    ||  (string.IsNullOrWhiteSpace(url) &&
+                                                                                         string.IsNullOrWhiteSpace(path)))
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .ToProperty(this, x => x.AreFieldsEmpty, out _areFieldsEmpty);
+        
+        OpenFileCommand = ReactiveCommand.Create(OpenFile);
+        AddCardCommand = ReactiveCommand.CreateFromTask<Unit, Card?>(_ => AddCard());
     }
     public bool IsOnline { get; }
     public IReadOnlyCollection<Category> Categories { get; }
-    [ObservableProperty]
-    private string? url;
-    [ObservableProperty]
-    private string? path;
-    [ObservableProperty]
-    private string name = null!;
-    [ObservableProperty]
-    private Category selectedCategory;
-    [ObservableProperty]
-    private bool areFieldsEmpty = true;
 
-    private void CheckEmptyFields(object sender, PropertyChangedEventArgs e)
-    {
-        AreFieldsEmpty = (IsOnline ? string.IsNullOrWhiteSpace(Url) : string.IsNullOrWhiteSpace(Path))
-            || string.IsNullOrWhiteSpace(Name);
-    }
+    private string? _url;
+    private string? _path;
+    private string _name = null!;
+    private Category _selectedCategory;
+    private ObservableAsPropertyHelper<bool> _areFieldsEmpty;
+    public string? Url { get => _url; set => this.RaiseAndSetIfChanged(ref _url, value, nameof(Url)); }
+    public string? Path { get => _path; set => this.RaiseAndSetIfChanged(ref _path, value, nameof(Path)); }
+    public string Name { get => _name; set => this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); }
+    public Category SelectedCategory { get => _selectedCategory; set => this.RaiseAndSetIfChanged(ref _selectedCategory, value, nameof(SelectedCategory)); }
+    public bool AreFieldsEmpty { get => _areFieldsEmpty.Value; }
 
-    [RelayCommand]
+    public Interaction<Unit, string[]?> FileInteraction { get; } = new();
+    public Interaction<AlertViewModel, Unit> AlertInteraction { get; } = new();
+    public ICommand OpenFileCommand  { get; }
     private async Task OpenFile()
     {
-        var files = await DialogRequest<string[]?>.GetAsync();
+        var files = await FileInteraction.Handle(Unit.Default);
         if (files == null)
             return;
 
@@ -58,8 +64,8 @@ public partial class AddCardViewModel : ViewModelBase
         Path = file;
         Name = System.IO.Path.GetFileNameWithoutExtension(file);
     }
-    [RelayCommand]
-    private async Task AddCard()
+    public ReactiveCommand<Unit, Card?> AddCardCommand  { get; }
+    private async Task<Card?> AddCard()
     {
         byte[] picture;
         if (IsOnline)
@@ -70,33 +76,39 @@ public partial class AddCardViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                await DialogRequest<object?, AlertParameters>.GetAsync(new(ex.Message));
-                Send(null);
-                return;
+                await AlertInteraction.Handle(new(ex.Message));
+                return null;
             }
         }
         else
         {
             if (!File.Exists(Path))
             {
-                await DialogRequest<object?, AlertParameters>.GetAsync(new("File not found"));
-                Send(null);
-                return; 
+                await AlertInteraction.Handle(new("File not found"));
+                return null;
             }
             picture = File.ReadAllBytes(Path);
         }
 
         if (ValidateImage(picture))
-            Send(new Card() { Category = SelectedCategory, Image = picture, Name = Name });
+        {
+            var card = new Card() { Category = SelectedCategory.CategoryId != 0 ? SelectedCategory : null, Image = picture, Name = Name };
+            _context.Cards.Add(card);
+            if (!await MainWindowViewModel.SaveChanges(_context))
+            {
+                return null;
+            }
+            
+            return card;
+        }
         else
         {
-            await DialogRequest<object?, AlertParameters>.GetAsync(new("Failed to load the image"));
-            Send(null);
-            return;
+            await AlertInteraction.Handle(new("Failed to load the image"));
+            return null;
         }
     }
 
-    public bool ValidateImage(byte[] imageData)
+    private bool ValidateImage(byte[] imageData)
     {
         try
         {
@@ -108,13 +120,5 @@ public partial class AddCardViewModel : ViewModelBase
         {
             return false;
         }
-    }
-
-    private void Send(Card? card)
-    {
-        if (card?.Category!.CategoryId == 0)
-            card.Category = null;
-
-        DialogResponse<Card?>.Send(card);
     }
 }

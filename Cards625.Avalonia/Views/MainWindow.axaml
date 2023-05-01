@@ -18,7 +18,7 @@
 	<DockPanel>
 		<Menu DockPanel.Dock="Top">
 			<MenuItem Header="File">
-				<MenuItem Header="Add Category" HotKey="Ctrl+C" Command="{Binding AddCategoryCommand}"></MenuItem>
+				<MenuItem Header="Add Category" HotKey="Ctrl+Q" Command="{Binding AddCategoryCommand}"></MenuItem>
 				<MenuItem Header="Add Card (Download)" HotKey="Ctrl+W" Command="{Binding AddCardOnlineCommand}"></MenuItem>
 				<MenuItem Header="Add Card (Local)" HotKey="Ctrl+E" Command="{Binding AddCardOfflineCommand}"></MenuItem>
 			</MenuItem>

@@ -1,13 +1,15 @@
-using Avalonia.Controls;
-using Cards625.Avalonia.Framework;
+using System;
+using Avalonia.ReactiveUI;
+using ReactiveUI;
+using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.Views.Dialog;
-public partial class PromptWindow : Window
+public partial class PromptWindow : ReactiveWindow<PromptViewModel>
 {
     public PromptWindow()
     {
         InitializeComponent();
 
-        DialogResponse<string>.Register(this);
+        this.WhenActivated(x => x(ViewModel!.ApplyCommand.Subscribe(Close)));
     }
 }

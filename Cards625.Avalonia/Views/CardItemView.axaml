@@ -13,7 +13,7 @@
 				<MenuItem Header="Change Category" Command="{Binding ChangeCategoryCommand}" CommandParameter="{Binding This}"/>
 			</ContextMenu>
 		</StackPanel.ContextMenu>
-		<Button Command="{Binding OpenCardCommand}" CommandParameter="{Binding This}">
+		<Button Command="{Binding OpenCardCommand}">
 			<Button.Template>
 				<ControlTemplate TargetType="{x:Type Button}">
 					<Border CornerRadius="10" ClipToBounds="True">

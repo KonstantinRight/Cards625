@@ -1,28 +1,29 @@
+using System;
+using System.Reactive;
+using System.Threading.Tasks;
 using Avalonia.Controls;
-using CommunityToolkit.Mvvm.Messaging;
+using Avalonia.ReactiveUI;
+using ReactiveUI;
+using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.Framework;
-using Cards625.Core.Models;
-using System.ComponentModel;
 
 namespace Cards625.Avalonia.Views.Dialog;
-public partial class AddCardWindow : Window
+public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
 {
     public AddCardWindow()
     {
         InitializeComponent();
-        DialogResponse<Card?>.Register(this);
-        DialogRequest<string[]?>.Register(this, (s, message) =>
-        {
-            OpenFileDialog dialog = new OpenFileDialog();
-            var file = dialog.ShowAsync((AddCardWindow)s);
-            message.SetResult(file);
-        });
 
-        Closing += OnClose;
+        this.WhenActivated(x => x(ViewModel!.FileInteraction.RegisterHandler(ShowFileDialog)));
+        this.WhenActivated(x => x(DialogRequest.Register<AlertWindow, AlertViewModel, Unit>(ViewModel!.AlertInteraction)));
+
+        this.WhenActivated(x => x(ViewModel!.AddCardCommand.Subscribe(Close!)));
     }
 
-    private void OnClose(object? sender, CancelEventArgs? e)
+    private async Task ShowFileDialog(InteractionContext<Unit, string[]?> interaction)
     {
-        WeakReferenceMessenger.Default.UnregisterAll(this);
+        OpenFileDialog dialog = new OpenFileDialog();
+        var file = await dialog.ShowAsync(this);
+        interaction.SetOutput(file);
     }
 }

@@ -1,170 +1,138 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Linq;
+using System.Reactive;
+using System.Reactive.Linq;
+using System.Windows.Input;
 using System.Collections.ObjectModel;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
-using CommunityToolkit.Mvvm.ComponentModel;
-using CommunityToolkit.Mvvm.Input;
-using Cards625.Avalonia.Framework;
+using ReactiveUI;
 using Cards625.Core.Database;
 using Cards625.Core.Models;
-using Cards625.Avalonia.DialogParameters;
 using Cards625.Avalonia.DependencyInjection;
+using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.ViewModels;
 
-public partial class MainWindowViewModel : ViewModelBase
+public class MainWindowViewModel : ViewModelBase
 {
     [Inject]
-    CardsContext _context = null!;
+    private readonly CardsContext _context = null!;
     public MainWindowViewModel()
     {
-        Categories.Insert(0, new(new() { Name = "No category" }, null, null));
+        AddCategoryCommand = ReactiveCommand.CreateFromTask(AddCategory);
+        AddCardOnlineCommand = ReactiveCommand.CreateFromTask(AddCardOnline);
+        AddCardOfflineCommand = ReactiveCommand.CreateFromTask(AddCardOffline);
+
+        OpenCardCommand = ReactiveCommand.Create<CardItemViewModel>(OpenCard);
+        NextImageCommand = ReactiveCommand.Create(NextImage);
+        PreviousImageCommand = ReactiveCommand.Create(PreviousImage);
+        NextCategoryCommand = ReactiveCommand.Create(NextCategory);
+        PreviousCategoryCommand = ReactiveCommand.Create(PreviousCategory);
+        SwitchNameStateCommand = ReactiveCommand.Create(SwitchNameState);
+
+        CloseCommand = ReactiveCommand.Create(Close);
+
+
+        Categories.Insert(0, new(new() { Name = "No category" }, null));
         foreach (var category in _context.Categories)
-            Categories.Add(new(category, RenameCategoryCommand, DeleteCategoryCommand));
+            Categories.Add(new(category, DeleteCategory));
 
         SelectedCategory = Categories.First();
-        SelectedCards = FilterCards(SelectedCategory.Category);
-        Subscribe(nameof(SelectedCategory), (s, e) 
-            => SelectedCards = FilterCards(GetValue<CategoryViewModel>(e.PropertyName).Category));
+
+        this.WhenAnyValue(x => x.SelectedCategory, x => FilterCards(x.Category))
+            .ObserveOn(RxApp.MainThreadScheduler)
+            .ToProperty(this, x => x.SelectedCards, out _selectedCards);
     }
-    [ObservableProperty]
-    private CategoryViewModel selectedCategory;
-    [ObservableProperty]
-    private ObservableCollection<CardItemViewModel> selectedCards;
+    public CategoryViewModel SelectedCategory { get => _selectedCategory; set => this.RaiseAndSetIfChanged(ref _selectedCategory, value); }
+    private CategoryViewModel _selectedCategory;
+    public ObservableCollection<CardItemViewModel> SelectedCards { get => _selectedCards.Value; }
+    private ObservableAsPropertyHelper<ObservableCollection<CardItemViewModel>> _selectedCards;
 
     public ObservableCollection<CategoryViewModel> Categories { get; } = new();
 
-    [RelayCommand]
+    public Interaction<AddCardViewModel, Card?> AddCardInteraction { get; } = new();
+    public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
+    public static Interaction<AlertViewModel, Unit> AlertInteraction { get; } = new();
+    public ICommand AddCategoryCommand { get; }
     private async Task AddCategory()
     {
-        var name = await DialogRequest<string?, PromptParameters>.GetAsync(new("Add Category", "Category", "Add", string.Empty));
+        var name = await PromptInteraction.Handle(new("Add Category", "Category", "Add", string.Empty));
         if (name != null)
         {
             var category = new Category() { Name = name };
             _context.Categories.Add(category);
             
             if (await SaveChanges(_context))
-                Categories.Add(new(category, RenameCategoryCommand, DeleteCategoryCommand));
+                Categories.Add(new(category, DeleteCategory));
         }
     }
+    private void DeleteCategory(CategoryViewModel category)
+    {
+        SelectedCategory = Categories.First();
+        Categories.Remove(category);
+    }
 
-    [RelayCommand]
+    public ICommand AddCardOnlineCommand { get; }
     private async Task AddCardOnline()
     {
-        var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(true, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
-        await AddCard(card);
+        var card = await AddCardInteraction.Handle(new(isOnline: true, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
+        AddCard(card);
     }
-    [RelayCommand]
+
+    public ICommand AddCardOfflineCommand  { get; }
     private async Task AddCardOffline()
     {
-        var card = await DialogRequest<Card, AddCardParameters>.GetAsync(new(false, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
-        await AddCard(card);
+        var card = await AddCardInteraction.Handle(new(isOnline: false, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
+        AddCard(card);
     }
-    private async Task AddCard(Card? card)
+    private void AddCard(Card? card)
     {
         if (card != null)
         {
-            _context.Cards.Add(card);
-            if (!await SaveChanges(_context))
-                return;
-
-            if (SelectedCategory == null)
-                return;
-
             if (card.Category == null && SelectedCategory.Category.CategoryId == 0
                 || (SelectedCategory.Category.CategoryId == card.Category?.CategoryId))
             {
-                SelectedCards.Add(new(card, RenameCardCommand, DeleteCardCommand, ChangeCategoryCommand, OpenCardCommand));
+                SelectedCards.Add(CreateCard(card));
             }
         }
     }
     private ObservableCollection<CardItemViewModel> FilterCards(Category category)
     {
         IsCardOpen = false;
-        return new(_context.Cards
+        var set = _context.Cards
             .Where(x => category.CategoryId != 0
                 ? x.Category != null && category.CategoryId == x.Category.CategoryId
-                : x.Category == null)
-            .Select(x => new CardItemViewModel(x, RenameCardCommand, DeleteCardCommand, ChangeCategoryCommand, OpenCardCommand)));
-    }
+                : x.Category == null);
 
-    [RelayCommand]
-    private async Task RenameCategory(CategoryViewModel category)
-    {
-        var old = category.Name;
-        var prompt = await DialogRequest<string?, PromptParameters>.GetAsync(new("Rename Category", "Category", "Rename", category.Name));
-        if (prompt != null && prompt != old)
-        {
-            category.Name = prompt;
-            _context.Categories.Update(category.Category);
-            await SaveChanges(_context);
-        }
-    }
-    [RelayCommand]
-    private async Task DeleteCategory(CategoryViewModel category)
-    {
-        var ask = await DialogRequest<bool?, ConfirmParameters>.GetAsync(new($"Do you want to delete {category.Name}?"));
-        if (ask == true)
-        {
-            SelectedCategory = Categories.First();
-            Categories.Remove(category);
-            _context.Categories.Remove(category.Category);
-            await SaveChanges(_context);
-        }
-    }
-    [RelayCommand]
-    private async Task RenameCard(CardItemViewModel card)
-    {
-        var old = card.Name;
-        var prompt = await DialogRequest<string?, PromptParameters>.GetAsync(new("Rename Card", "Card", "Rename", card.Name));
-        if (prompt != null && prompt != old)
-        {
-            card.Name = prompt;
-            _context.Cards.Update(card.Card);
-            await SaveChanges(_context);
-        }
-    }
-    [RelayCommand]
-    private async Task DeleteCard(CardItemViewModel card)
-    {
-        var ask = await DialogRequest<bool?, ConfirmParameters>.GetAsync(new($"Do you want to delete {card.Name}?"));
-        if (ask == true)
-        {
-            SelectedCards.Remove(card);
-            _context.Cards.Remove(card.Card);
-            await SaveChanges(_context);
-        }
-    }
-    [RelayCommand]
-    private async Task ChangeCategory(CardItemViewModel card)
-    {
-        var old = card.Card.Category ?? Categories.First().Category;
-        var category = await DialogRequest<Category?, ChangeCategoryParameters>.GetAsync(new(Categories.Select(x => x.Category).ToList(), card.Card.Category ?? Categories.First().Category));
-        if (category != null && category != old)
-        {
-            if (category.CategoryId == 0)
-                card.Card.Category = null;
-            else
-                card.Card.Category = category;
-
-            SelectedCards.Remove(card);
-            await SaveChanges(_context);
-        }
+        return new (set.ToList().Select(x => CreateCard(x)));
     }
 
     private CardItemViewModel selectedCardViewModel;
-    [ObservableProperty]
-    private bool isShowName = true;
-    [ObservableProperty]
-    private bool isCardOpen;
-    [ObservableProperty]
+    public bool IsShowName { get => _isShowName; set => this.RaiseAndSetIfChanged(ref _isShowName, value, nameof(IsShowName)); }
+    private bool _isShowName = true;
+    public bool IsCardOpen { get => _isCardOpen; set => this.RaiseAndSetIfChanged(ref _isCardOpen, value, nameof(IsCardOpen)); }
+
+    private bool _isCardOpen;
+    public Bitmap Image { get => _image; set => this.RaiseAndSetIfChanged(ref _image, value, nameof(Image)); }
+
     private Bitmap _image;
-    [ObservableProperty]
+    public string Name { get => _name; set => this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); }
+
     private string _name;
     public int Width { get => Image.PixelSize.Width; }
     public int Height { get => Image.PixelSize.Height; }
-    [RelayCommand]
+
+    private CardItemViewModel CreateCard(Card card)
+    {
+        var viewModel = new CardItemViewModel(card);
+        viewModel.DeleteCommand.Subscribe((success) => DeleteCard(viewModel, success));
+        viewModel.ChangeCategoryCommand.Subscribe((success) => DeleteCard(viewModel, success));
+        viewModel.OpenCardCommand.Subscribe(_ => OpenCard(viewModel));
+        return viewModel;
+    }
+    public ICommand OpenCardCommand  { get; }
     private void OpenCard(CardItemViewModel card)
     {
         Image?.Dispose();
@@ -174,13 +142,19 @@ public partial class MainWindowViewModel : ViewModelBase
         Image = Bitmap.DecodeToHeight(imageStream, 500);
         Name = card.Name;
     }
-    [RelayCommand]
+    private void DeleteCard(CardItemViewModel card, bool success)
+    {
+        if (success)
+            SelectedCards.Remove(card);
+
+    }
+    public ICommand CloseCommand  { get; }
     private void Close()
     {
         IsCardOpen = false;
     }
 
-    [RelayCommand]
+    public ICommand PreviousImageCommand  { get; }
     private void PreviousImage()
     {
         if (IsCardOpen)
@@ -194,7 +168,7 @@ public partial class MainWindowViewModel : ViewModelBase
             OpenCardCommand.Execute(SelectedCards.Last());
         }
     }
-    [RelayCommand]
+    public ICommand NextImageCommand  { get; }
     private void NextImage()
     {
         if (IsCardOpen)
@@ -208,37 +182,37 @@ public partial class MainWindowViewModel : ViewModelBase
             OpenCardCommand.Execute(SelectedCards.First());
         }
     }
-    [RelayCommand]
+    public ICommand PreviousCategoryCommand  { get; }
     private void PreviousCategory()
     {
         var index = Categories.IndexOf(SelectedCategory) - 1;
         if (index >= 0)
             SelectedCategory = Categories[index];
     }
-    [RelayCommand]
+    public ICommand NextCategoryCommand  { get; }
     private void NextCategory()
     {
         var index = Categories.IndexOf(SelectedCategory) + 1;
         if (index < Categories.Count)
             SelectedCategory = Categories[index];
     }
-    [RelayCommand]
+    public ICommand SwitchNameStateCommand  { get; }
     private void SwitchNameState()
     {
         if (IsCardOpen)
             IsShowName = !IsShowName;
     }
 
-    private async Task<bool> SaveChanges(CardsContext ctx)
+    public static async Task<bool> SaveChanges(CardsContext ctx)
     {
         try
         {
             await ctx.SaveChangesAsync();
             return true;
         }
-        catch (System.Exception ex)
+        catch (Exception ex)
         {
-            await DialogRequest<object?, AlertParameters>.GetAsync(new(ex.Message));
+            await AlertInteraction.Handle(new(ex.Message));
             return false;
         }
     }

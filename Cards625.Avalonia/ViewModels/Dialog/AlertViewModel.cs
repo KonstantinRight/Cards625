@@ -1,18 +1,17 @@
-﻿using CommunityToolkit.Mvvm.Input;
-using Cards625.Avalonia.Framework;
+﻿using System.Reactive;
+using System.Windows.Input;
+using ReactiveUI;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
-public partial class AlertViewModel : ViewModelBase
+public class AlertViewModel : ViewModelBase
 {
     public AlertViewModel(string text)
     {
         Text = text;
+
+        OkCommand = ReactiveCommand.Create(() => { });
     }
     public string Text { get; }
 
-    [RelayCommand]
-    private void Ok()
-    {
-        DialogResponse<object?>.Send(null);
-    }
+    public ReactiveCommand<Unit, Unit> OkCommand { get; }
 }
