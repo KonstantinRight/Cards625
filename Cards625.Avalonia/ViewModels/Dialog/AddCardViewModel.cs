@@ -1,6 +1,6 @@
 ﻿using System;
 using System.IO;
-using System.Linq;
+using System.Web;
 using System.Net.Http;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Windows.Input;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using ReactiveUI;
 using Cards625.Core.Models;
 using Cards625.Avalonia.DependencyInjection;
@@ -51,18 +52,19 @@ public class AddCardViewModel : ViewModelBase
     public Category SelectedCategory { get => _selectedCategory; set => this.RaiseAndSetIfChanged(ref _selectedCategory, value, nameof(SelectedCategory)); }
     public bool AreFieldsEmpty { get => _areFieldsEmpty.Value; }
 
-    public Interaction<Unit, string[]?> FileInteraction { get; } = new();
+    public Interaction<Unit, IStorageFile?> FileInteraction { get; } = new();
     public Interaction<AlertViewModel, Unit> AlertInteraction { get; } = new();
     public ICommand OpenFileCommand  { get; }
     private async Task OpenFile()
     {
-        var files = await FileInteraction.Handle(Unit.Default);
-        if (files == null)
+        var file = await FileInteraction.Handle(Unit.Default);
+        Uri? uri = null;
+        file?.TryGetUri(out uri);
+        if (file == null || uri == null)
             return;
 
-        var file = files.First();
-        Path = file;
-        Name = System.IO.Path.GetFileNameWithoutExtension(file);
+        Path = HttpUtility.UrlDecode(uri.AbsolutePath);
+        Name = System.IO.Path.GetFileNameWithoutExtension(Path);
     }
     public ReactiveCommand<Unit, Card?> AddCardCommand  { get; }
     private async Task<Card?> AddCard()

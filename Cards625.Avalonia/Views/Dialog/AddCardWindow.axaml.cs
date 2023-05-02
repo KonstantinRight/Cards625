@@ -1,11 +1,13 @@
 using System;
+using System.Linq;
 using System.Reactive;
 using System.Threading.Tasks;
-using Avalonia.Controls;
+using System.Collections.Generic;
 using Avalonia.ReactiveUI;
+using Avalonia.Platform.Storage;
 using ReactiveUI;
-using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.Framework;
+using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.Views.Dialog;
 public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
@@ -20,10 +22,14 @@ public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
         this.WhenActivated(x => x(ViewModel!.AddCardCommand.Subscribe(Close!)));
     }
 
-    private async Task ShowFileDialog(InteractionContext<Unit, string[]?> interaction)
+    private async Task ShowFileDialog(InteractionContext<Unit, IStorageFile?> interaction)
     {
-        OpenFileDialog dialog = new OpenFileDialog();
-        var file = await dialog.ShowAsync(this);
-        interaction.SetOutput(file);
+        var file = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions() 
+        {
+            Title = "Open Card", 
+            AllowMultiple = false, 
+            FileTypeFilter = new FilePickerFileType[] { FilePickerFileTypes.ImageAll, FilePickerFileTypes.All } 
+        });
+        interaction.SetOutput(file.FirstOrDefault());
     }
 }
