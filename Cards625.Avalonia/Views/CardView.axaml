@@ -1,0 +1,20 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Cards625.Avalonia.Views.CardView">
+
+	<Grid>
+		<Grid.RowDefinitions>
+			<RowDefinition Height="Auto"/>
+			<RowDefinition Height="*"/>
+		</Grid.RowDefinitions>
+		<Panel Grid.Row="0">
+			<TextBlock IsVisible="{Binding IsShowName}" Background="White" TextAlignment="Center" FontSize="32" Text="{Binding Name}"/>
+			<Button Content="Close" HorizontalAlignment="Right" Command="{Binding CloseCommand}" Margin="10"/>
+			<CheckBox Content="Show" HorizontalAlignment="Left" IsChecked="{Binding IsShowName}" Margin="10"/>
+		</Panel>
+		<Image Grid.Row="1" Source="{Binding Image}"/>
+	</Grid>
+</UserControl>
