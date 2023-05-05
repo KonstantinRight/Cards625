@@ -18,9 +18,9 @@
 	<DockPanel>
 		<Menu DockPanel.Dock="Top">
 			<MenuItem Header="File">
-				<MenuItem Header="Add Category" HotKey="Ctrl+Q" Command="{Binding AddCategoryCommand}"></MenuItem>
-				<MenuItem Header="Add Card (Download)" HotKey="Ctrl+W" Command="{Binding AddCardOnlineCommand}"></MenuItem>
-				<MenuItem Header="Add Card (Local)" HotKey="Ctrl+E" Command="{Binding AddCardOfflineCommand}"></MenuItem>
+				<MenuItem Header="Add Category" Command="{Binding AddCategoryCommand}"></MenuItem>
+				<MenuItem Header="Add Card (Download)" Command="{Binding AddCardOnlineCommand}"></MenuItem>
+				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
 			</MenuItem>
 		</Menu>
 		<Panel DockPanel.Dock="Left" Width="200">
@@ -42,6 +42,10 @@
 		</Panel>
 	</DockPanel>
 	<Window.KeyBindings>
+		<KeyBinding Gesture="Ctrl+Q" Command="{Binding AddCategoryCommand}"/>
+		<KeyBinding Gesture="Ctrl+W" Command="{Binding AddCardOnlineCommand}"/>
+		<KeyBinding Gesture="Ctrl+E" Command="{Binding AddCardOfflineCommand}"/>
+		
 		<KeyBinding Gesture="Up" Command="{Binding PreviousCategoryCommand}"/>
 		<KeyBinding Gesture="Down" Command="{Binding NextCategoryCommand}"/>
 		<KeyBinding Gesture="Left" Command="{Binding PreviousImageCommand}"/>
