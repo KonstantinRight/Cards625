@@ -1,4 +1,4 @@
-﻿using System;
+﻿using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
@@ -13,21 +13,19 @@ public class CategoryViewModel : ViewModelBase
 {
     [Inject]
     private readonly CardsContext _context = null!;
-    private readonly Action<CategoryViewModel>? _deleteCategory;
-    public CategoryViewModel(Category category, Action<CategoryViewModel>? deleteCategory)
+    public CategoryViewModel(Category category)
     {
         Category = category;
         _name = category.Name;
-
-        _deleteCategory = deleteCategory;
 
         RenameCommand = ReactiveCommand.CreateFromTask(Rename);
         DeleteCommand = ReactiveCommand.CreateFromTask(Delete);
     }
     public Category Category { get; }
-    private string _name;
     public string Name { get => _name; set { this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); Category.Name = value; } }
-    public bool IsDisabled { get => _deleteCategory == null; }
+    private string _name;
+    public bool IsDisabled { get => _isDisabled; set => this.RaiseAndSetIfChanged(ref _isDisabled, value, nameof(IsDisabled)); }
+    private bool _isDisabled = false;
 
     public Interaction<ConfirmViewModel, bool?> ConfirmInteraction { get; } = new();
     public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
@@ -46,18 +44,16 @@ public class CategoryViewModel : ViewModelBase
             Name = prompt;
         }
     }
-    public ICommand DeleteCommand { get; }
-    private async Task Delete()
+    public ReactiveCommand<Unit, bool> DeleteCommand { get; }
+    private async Task<bool> Delete()
     {
-        if (_deleteCategory == null)
-            return;
-
         var ask = await ConfirmInteraction.Handle(new($"Do you want to delete {Category.Name}?"));
         if (ask == true)
         {
             _context.Categories.Remove(Category);
             await MainWindowViewModel.SaveChanges(_context);
-           _deleteCategory(this);
+            return true;
         }
+        return false;
     }
 }

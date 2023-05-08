@@ -8,5 +8,5 @@ public class Card
     public int CardId { get; set; }
     public required string Name { get; set; }
     public required byte[] Image { get; set; }
-    public Category? Category { get; set; }
+    public required Category Category { get; set; }
 }

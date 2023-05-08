@@ -74,11 +74,7 @@ public class CardItemViewModel : ViewModelBase
         var category = await ChangeCategoryInteraction.Handle(new(categories.ToList(), Card.Category ?? categories.First()));
         if (category != null && category != old)
         {
-            if (category.CategoryId == 0)
-                Card.Category = null;
-            else
-                Card.Category = category;
-
+            Card.Category = category;
             await MainWindowViewModel.SaveChanges(_context);
             return true;
         }

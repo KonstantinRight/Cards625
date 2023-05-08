@@ -94,7 +94,7 @@ public class AddCardViewModel : ViewModelBase
 
         if (ValidateImage(picture))
         {
-            var card = new Card() { Category = SelectedCategory.CategoryId != 0 ? SelectedCategory : null, Image = picture, Name = Name };
+            var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name };
             _context.Cards.Add(card);
             if (!await MainWindowViewModel.SaveChanges(_context))
             {

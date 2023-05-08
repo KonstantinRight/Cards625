@@ -4,8 +4,10 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Windows.Input;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.Threading.Tasks;
 using ReactiveUI;
+using DynamicData.Binding;
 using Cards625.Core.Database;
 using Cards625.Core.Models;
 using Cards625.Avalonia.DependencyInjection;
@@ -33,9 +35,21 @@ public class MainWindowViewModel : ViewModelBase
 
         CardViewModel = CreateCard();
 
-        Categories.Insert(0, new(new() { Name = "No category" }, null));
+        Categories.ObserveCollectionChanges()
+            .Where(args => args.EventArgs.Action is 
+                NotifyCollectionChangedAction.Add or
+                NotifyCollectionChangedAction.Remove or 
+                NotifyCollectionChangedAction.Reset)
+            .Do(_ => 
+            {
+                var isEnabled = Categories.Count > 1; 
+                foreach (var category in Categories) 
+                    category.IsDisabled = !isEnabled; 
+            })
+            .Subscribe();
+
         foreach (var category in _context.Categories)
-            Categories.Add(new(category, DeleteCategory));
+            Categories.Add(CreateCategory(category));
 
         _selectedCategory = Categories.First();
 
@@ -74,6 +88,14 @@ public class MainWindowViewModel : ViewModelBase
     public ICommand PreviousCategoryCommand { get; }
     public ICommand NextCategoryCommand { get; }
 
+    private CategoryViewModel CreateCategory(Category category)
+    {
+        var res = new CategoryViewModel(category);
+        res.DeleteCommand
+            .Where(success => success)
+            .Subscribe(_ => DeleteCategory(res));
+        return res;
+    }
     private CardViewModel CreateCard()
     {
         var res = new CardViewModel();
@@ -83,8 +105,14 @@ public class MainWindowViewModel : ViewModelBase
     private CardItemViewModel CreateCardItem(Card card)
     {
         var res = new CardItemViewModel(card);
-        res.DeleteCommand.Subscribe((success) => DeleteCard(res, success));
-        res.ChangeCategoryCommand.Subscribe((success) => DeleteCard(res, success));
+        res.DeleteCommand
+            .Where(success => success)
+            .Subscribe(_ => DeleteCard(res));
+
+        res.ChangeCategoryCommand
+            .Where(success => success)
+            .Subscribe(_ => DeleteCard(res));
+        
         res.OpenCardCommand.Subscribe(_ => OpenCard(res));
         return res;
     }
@@ -105,9 +133,9 @@ public class MainWindowViewModel : ViewModelBase
         {
             var category = new Category() { Name = name };
             _context.Categories.Add(category);
-            
+
             if (await SaveChanges(_context))
-                Categories.Add(new(category, DeleteCategory));
+                Categories.Add(CreateCategory(category));
         }
     }
     private void DeleteCategory(CategoryViewModel category)
@@ -144,11 +172,9 @@ public class MainWindowViewModel : ViewModelBase
         SelectedCard = card;
         CardViewModel.ChangeCard(card.Card);
     }
-    private void DeleteCard(CardItemViewModel card, bool success)
+    private void DeleteCard(CardItemViewModel card)
     {
-        if (success)
-            SelectedCards.Remove(card);
-
+        SelectedCards.Remove(card);
     }
     private void Close()
     {
