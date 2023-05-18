@@ -12,7 +12,7 @@ using Avalonia.Platform.Storage;
 using ReactiveUI;
 using Cards625.Core.Models;
 using Cards625.Avalonia.DependencyInjection;
-using Cards625.Core.Database;
+using Cards625.Core.Services;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public class AddCardViewModel : ViewModelBase
@@ -20,7 +20,7 @@ public class AddCardViewModel : ViewModelBase
     [Inject]
     private readonly HttpClient _httpClient = null!;
     [Inject]
-    private readonly CardsContext _context = null!;
+    private readonly ICardStorage _cards = null!;
     public AddCardViewModel(bool isOnline, IReadOnlyCollection<Category> categories, Category initialCategory)
     {
         _selectedCategory = initialCategory;
@@ -53,7 +53,7 @@ public class AddCardViewModel : ViewModelBase
     public bool AreFieldsEmpty { get => _areFieldsEmpty.Value; }
 
     public Interaction<Unit, IStorageFile?> FileInteraction { get; } = new();
-    public Interaction<AlertViewModel, Unit> AlertInteraction { get; } = new();
+    public Interaction<string, Unit> AlertInteraction { get; } = new();
     public ICommand OpenFileCommand  { get; }
     private async Task OpenFile()
     {
@@ -78,7 +78,7 @@ public class AddCardViewModel : ViewModelBase
             }
             catch (Exception ex)
             {
-                await AlertInteraction.Handle(new(ex.Message));
+                await AlertInteraction.Handle(ex.Message);
                 return null;
             }
         }
@@ -86,7 +86,7 @@ public class AddCardViewModel : ViewModelBase
         {
             if (!File.Exists(Path))
             {
-                await AlertInteraction.Handle(new("File not found"));
+                await AlertInteraction.Handle("File not found");
                 return null;
             }
             picture = File.ReadAllBytes(Path);
@@ -95,9 +95,13 @@ public class AddCardViewModel : ViewModelBase
         if (ValidateImage(picture))
         {
             var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name };
-            _context.Cards.Add(card);
-            if (!await MainWindowViewModel.SaveChanges(_context))
+            try
             {
+                _cards.Add(card);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
                 return null;
             }
             
@@ -105,7 +109,7 @@ public class AddCardViewModel : ViewModelBase
         }
         else
         {
-            await AlertInteraction.Handle(new("Failed to load the image"));
+            await AlertInteraction.Handle("Failed to load the image");
             return null;
         }
     }

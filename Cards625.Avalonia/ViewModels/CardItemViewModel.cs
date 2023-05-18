@@ -1,4 +1,5 @@
-﻿using System.IO;
+﻿using System;
+using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -7,15 +8,17 @@ using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using ReactiveUI;
 using Cards625.Core.Models;
+using Cards625.Core.Services;
 using Cards625.Avalonia.DependencyInjection;
-using Cards625.Core.Database;
 using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.ViewModels;
 public class CardItemViewModel : ViewModelBase
 {
     [Inject]
-    private CardsContext _context = null!;
+    private readonly ICardStorage _cards = null!;
+    [Inject]
+    private readonly ICategoryStorage _categories = null!;
     public CardItemViewModel(Card card)
     {
         Card = card;
@@ -44,6 +47,7 @@ public class CardItemViewModel : ViewModelBase
     public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
     public Interaction<ConfirmViewModel, bool?> ConfirmInteraction { get; } = new();
     public Interaction<ChangeCategoryViewModel, Category?> ChangeCategoryInteraction { get; } = new();
+    public Interaction<string, Unit> AlertInteraction { get; } = new();
     private async Task Rename()
     {
         var old = Card.Name;
@@ -51,8 +55,14 @@ public class CardItemViewModel : ViewModelBase
         if (prompt != null && prompt != old)
         {
             Card.Name = prompt;
-            _context.Cards.Update(Card);
-            await MainWindowViewModel.SaveChanges(_context);
+            try
+            {
+                _cards.Update(Card);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
+            }
             Name = prompt;
         }
     }
@@ -61,21 +71,34 @@ public class CardItemViewModel : ViewModelBase
         var ask = await ConfirmInteraction.Handle(new($"Do you want to delete {Card.Name}?"));
         if (ask == true)
         {
-            _context.Cards.Remove(Card);
-            await MainWindowViewModel.SaveChanges(_context);
+            try
+            {
+                _cards.Remove(Card);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
+            }
             return true;
         }
         return false;
     }
     private async Task<bool> ChangeCategory()
     {
-        var categories = _context.Categories;
+        var categories = _categories.GetAll();
         var old = Card.Category;
         var category = await ChangeCategoryInteraction.Handle(new(categories.ToList(), Card.Category ?? categories.First()));
         if (category != null && category != old)
         {
             Card.Category = category;
-            await MainWindowViewModel.SaveChanges(_context);
+            try
+            {
+                _cards.Update(Card);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
+            }
             return true;
         }
         return false;

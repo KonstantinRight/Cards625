@@ -6,10 +6,11 @@ using Avalonia.Controls.ApplicationLifetimes;
 using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
-using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.Views;
-using Cards625.Core.Database;
 using Cards625.Avalonia.ViewModels;
+using Cards625.Avalonia.DependencyInjection;
+using Cards625.Core.Database;
+using Cards625.Core.Services;
 
 namespace Cards625.Avalonia;
 public partial class App : Application
@@ -21,6 +22,24 @@ public partial class App : Application
         AvaloniaXamlLoader.Load(this);
     }
 
+    private void RegisterDependencies()
+    {
+        var ctx = new CardsContext();
+        ctx.Database.Migrate();
+        DependencyFactory.Register(ctx);
+
+        var handler = new SocketsHttpHandler
+        {
+            PooledConnectionLifetime = TimeSpan.FromMinutes(10)
+        };
+        var httpClient = new HttpClient(handler);
+        httpClient.MaxResponseContentBufferSize = 10 * ThousandBytes * ThousandBytes;
+        DependencyFactory.Register(httpClient);
+
+        DependencyFactory.Register<ICardStorage>(new CardStorage(ctx));
+        DependencyFactory.Register<ICategoryStorage>(new CategoryStorage(ctx));
+    }
+
     public override void OnFrameworkInitializationCompleted()
     {
         if (ApplicationLifetime is IClassicDesktopStyleApplicationLifetime desktop)
@@ -29,17 +48,7 @@ public partial class App : Application
             // Without this line you will get duplicate validations from both Avalonia and CT
             ExpressionObserver.DataValidators.RemoveAll(x => x is DataAnnotationsValidationPlugin);
 
-            var ctx = new CardsContext();
-            ctx.Database.Migrate();
-            DependencyFactory.Register(ctx);
-
-            var handler = new SocketsHttpHandler
-            {
-                PooledConnectionLifetime = TimeSpan.FromMinutes(10)
-            };
-            var httpClient = new HttpClient(handler);
-            httpClient.MaxResponseContentBufferSize = 10 * ThousandBytes * ThousandBytes;
-            DependencyFactory.Register(httpClient);
+            RegisterDependencies();
 
             desktop.MainWindow = new MainWindow
             {

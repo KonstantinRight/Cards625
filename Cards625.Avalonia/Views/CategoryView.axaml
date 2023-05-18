@@ -8,7 +8,7 @@
 	<TextBlock Text="{Binding Name}" HorizontalAlignment="Center">
 		<TextBlock.ContextMenu>
 			<ContextMenu Name="ContextMenu">
-				<MenuItem Header="Rename" IsEnabled="{Binding !IsDisabled}"/>
+				<MenuItem Header="Rename" Command="{Binding RenameCommand}" IsEnabled="{Binding !IsDisabled}"/>
 				<MenuItem Header="Delete" Command="{Binding DeleteCommand}" IsEnabled="{Binding !IsDisabled}"/>
 			</ContextMenu>
 		</TextBlock.ContextMenu>

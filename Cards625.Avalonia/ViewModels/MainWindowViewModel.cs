@@ -7,9 +7,10 @@ using System.Collections.ObjectModel;
 using System.Collections.Specialized;
 using System.Threading.Tasks;
 using ReactiveUI;
+using DynamicData;
 using DynamicData.Binding;
-using Cards625.Core.Database;
 using Cards625.Core.Models;
+using Cards625.Core.Services;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.ViewModels.Dialog;
 
@@ -18,7 +19,9 @@ namespace Cards625.Avalonia.ViewModels;
 public class MainWindowViewModel : ViewModelBase
 {
     [Inject]
-    private readonly CardsContext _context = null!;
+    private readonly ICategoryStorage _categories = null!;
+    [Inject]
+    private readonly ICardStorage _cards = null!;
     public MainWindowViewModel()
     {
         AddCategoryCommand = ReactiveCommand.CreateFromTask(AddCategory);
@@ -35,6 +38,7 @@ public class MainWindowViewModel : ViewModelBase
 
         CardViewModel = CreateCard();
 
+        Categories = new();
         Categories.ObserveCollectionChanges()
             .Where(args => args.EventArgs.Action is 
                 NotifyCollectionChangedAction.Add or
@@ -42,14 +46,15 @@ public class MainWindowViewModel : ViewModelBase
                 NotifyCollectionChangedAction.Reset)
             .Do(_ => 
             {
-                var isEnabled = Categories.Count > 1; 
-                foreach (var category in Categories) 
-                    category.IsDisabled = !isEnabled; 
+                if (Categories.Count == 1 && Categories[0].Name == "No Category")
+                    Categories[0].IsDisabled = true;
+                else
+                    foreach (var category in Categories) 
+                        category.IsDisabled = false; 
             })
             .Subscribe();
 
-        foreach (var category in _context.Categories)
-            Categories.Add(CreateCategory(category));
+        Categories.AddRange(_categories.GetAll().Select(CreateCategory));
 
         _selectedCategory = Categories.First();
 
@@ -69,13 +74,13 @@ public class MainWindowViewModel : ViewModelBase
     private CardItemViewModel? _selectedCard;
     public ObservableCollection<CardItemViewModel> SelectedCards { get => _selectedCards.Value; }
     private ObservableAsPropertyHelper<ObservableCollection<CardItemViewModel>> _selectedCards;
-    public ObservableCollection<CategoryViewModel> Categories { get; } = new();
-    public CategoryViewModel SelectedCategory { get => _selectedCategory; set => this.RaiseAndSetIfChanged(ref _selectedCategory, value); }
+    public ObservableCollection<CategoryViewModel> Categories { get; private set; }
+    public CategoryViewModel SelectedCategory { get => _selectedCategory; set { if (value != null) this.RaiseAndSetIfChanged(ref _selectedCategory, value); } }
     private CategoryViewModel _selectedCategory;
 
     public Interaction<AddCardViewModel, Card?> AddCardInteraction { get; } = new();
     public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
-    public static Interaction<AlertViewModel, Unit> AlertInteraction { get; } = new();
+    public Interaction<string, Unit> AlertInteraction { get; } = new();
 
     public ICommand AddCategoryCommand { get; }
     public ICommand AddCardOnlineCommand { get; }
@@ -119,11 +124,7 @@ public class MainWindowViewModel : ViewModelBase
     private ObservableCollection<CardItemViewModel> FilterCards(Category category)
     {
         SelectedCard = null;
-        var set = _context.Cards.Where(x => category.CategoryId != 0
-                ? x.Category != null && category.CategoryId == x.Category.CategoryId
-                : x.Category == null);
-
-        return new(set.ToList().Select(x => CreateCardItem(x)));
+        return new(_cards.GetByCategory(category).Select(CreateCardItem));
     }
 
     private async Task AddCategory()
@@ -132,16 +133,25 @@ public class MainWindowViewModel : ViewModelBase
         if (name != null)
         {
             var category = new Category() { Name = name };
-            _context.Categories.Add(category);
+            try
+            {
+                _categories.Add(category);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
+            }
 
-            if (await SaveChanges(_context))
-                Categories.Add(CreateCategory(category));
+            Categories.Add(CreateCategory(category));
         }
     }
     private void DeleteCategory(CategoryViewModel category)
     {
-        SelectedCategory = Categories.First();
         Categories.Remove(category);
+        if (!Categories.Any())
+            Categories.AddRange(_categories.GetAll().Select(CreateCategory)); 
+
+        SelectedCategory = Categories.First();
     }
 
     private async Task AddCardOnline()
@@ -218,19 +228,5 @@ public class MainWindowViewModel : ViewModelBase
         var index = Categories.IndexOf(SelectedCategory) + 1;
         if (index < Categories.Count)
             SelectedCategory = Categories[index];
-    }
-
-    public static async Task<bool> SaveChanges(CardsContext ctx)
-    {
-        try
-        {
-            await ctx.SaveChangesAsync();
-            return true;
-        }
-        catch (Exception ex)
-        {
-            await AlertInteraction.Handle(new(ex.Message));
-            return false;
-        }
     }
 }

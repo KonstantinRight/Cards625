@@ -1,18 +1,20 @@
-﻿using System.Reactive;
+﻿using System;
+using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using System.Windows.Input;
 using ReactiveUI;
 using Cards625.Core.Models;
+using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Core.Database;
-using Cards625.Avalonia.ViewModels.Dialog;
+using Cards625.Core.Services;
 
 namespace Cards625.Avalonia.ViewModels;
 public class CategoryViewModel : ViewModelBase
 {
     [Inject]
-    private readonly CardsContext _context = null!;
+    private readonly ICategoryStorage _categories = null!;
     public CategoryViewModel(Category category)
     {
         Category = category;
@@ -29,6 +31,7 @@ public class CategoryViewModel : ViewModelBase
 
     public Interaction<ConfirmViewModel, bool?> ConfirmInteraction { get; } = new();
     public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
+    public Interaction<string, Unit> AlertInteraction { get; } = new();
     public ICommand RenameCommand { get; }
     private async Task Rename()
     {
@@ -38,8 +41,14 @@ public class CategoryViewModel : ViewModelBase
         if (prompt != null && prompt != old)
         {
             Category.Name = prompt;
-            _context.Categories.Update(Category);
-            await MainWindowViewModel.SaveChanges(_context);
+            try
+            {
+                _categories.Update(Category);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
+            }
 
             Name = prompt;
         }
@@ -50,8 +59,14 @@ public class CategoryViewModel : ViewModelBase
         var ask = await ConfirmInteraction.Handle(new($"Do you want to delete {Category.Name}?"));
         if (ask == true)
         {
-            _context.Categories.Remove(Category);
-            await MainWindowViewModel.SaveChanges(_context);
+            try
+            {
+                _categories.Remove(Category);
+            }
+            catch (Exception ex)
+            {
+                await AlertInteraction.Handle(ex.Message);
+            }
             return true;
         }
         return false;

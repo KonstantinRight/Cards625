@@ -16,5 +16,7 @@ public partial class CardItemView : ReactiveUserControl<CardItemViewModel>
         this.WhenActivated(x => x(DialogRequest.Register<ConfirmWindow, ConfirmViewModel, bool?>(ViewModel!.ConfirmInteraction)));
         this.WhenActivated(x => x(DialogRequest.Register<PromptWindow, PromptViewModel, string?>(ViewModel!.PromptInteraction)));
         this.WhenActivated(x => x(DialogRequest.Register<ChangeCategoryWindow, ChangeCategoryViewModel, Category?>(ViewModel!.ChangeCategoryInteraction)));
+
+        this.WhenActivated(x => x(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
     }
 }
