@@ -7,6 +7,7 @@ using Avalonia.Data.Core;
 using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Cards625.Avalonia.Views;
+using Cards625.Avalonia.Services;
 using Cards625.Avalonia.ViewModels;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Core.Database;
@@ -38,6 +39,8 @@ public partial class App : Application
 
         DependencyFactory.Register<ICardStorage>(new CardStorage(ctx));
         DependencyFactory.Register<ICategoryStorage>(new CategoryStorage(ctx));
+
+        DependencyFactory.Register(new ImageCache());
     }
 
     public override void OnFrameworkInitializationCompleted()

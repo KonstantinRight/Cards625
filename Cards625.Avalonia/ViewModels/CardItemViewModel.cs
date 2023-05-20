@@ -4,11 +4,13 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Windows.Input;
+using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
 using ReactiveUI;
 using Cards625.Core.Models;
 using Cards625.Core.Services;
+using Cards625.Avalonia.Services;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.ViewModels.Dialog;
 
@@ -19,24 +21,36 @@ public class CardItemViewModel : ViewModelBase
     private readonly ICardStorage _cards = null!;
     [Inject]
     private readonly ICategoryStorage _categories = null!;
+    [Inject]
+    private readonly ImageCache _imageCache = null!;
     public CardItemViewModel(Card card)
     {
         Card = card;
-        _name = card.Name;
-
-        using var imageStream = new MemoryStream(Card.Image);
-        Image = Bitmap.DecodeToHeight(imageStream, 300);
-
+        _name = card.Name;        
 
         RenameCommand = ReactiveCommand.CreateFromTask(Rename);
         DeleteCommand = ReactiveCommand.CreateFromTask(Delete);
         ChangeCategoryCommand = ReactiveCommand.CreateFromTask(ChangeCategory);
         OpenCardCommand = ReactiveCommand.Create(() => { });
     }
+    public async Task LoadImage(CancellationToken token)
+    {
+        var cached = _imageCache.Get(Card.CardId);
+        if (cached == null)
+        {
+            using var imageStream = new MemoryStream(Card.Image);
+            Image = await Task.Run(() => Bitmap.DecodeToHeight(imageStream, Size * 2), token);
+
+            _imageCache.Set(Card.CardId, Image);
+        }
+        else
+            Image = cached;
+    }
     public Card Card { get; }
     private string _name;
     public string Name { get => _name; set { this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); Card.Name = value; } }
 
+    public int Size { get => 100; }
     public Bitmap? Image { get => _image; set => this.RaiseAndSetIfChanged(ref _image, value, nameof(Image)); }
     private Bitmap? _image = null;
 

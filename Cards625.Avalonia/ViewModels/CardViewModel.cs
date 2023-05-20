@@ -30,8 +30,6 @@ public class CardViewModel : ViewModelBase
     public string? Name { get => _name; set => this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); }
 
     private string? _name;
-    public int? Width { get => Image?.PixelSize.Width; }
-    public int? Height { get => Image?.PixelSize.Height; }
 
 
     public ReactiveCommand<Unit, Unit> CloseCommand { get; }

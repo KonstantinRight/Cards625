@@ -2,6 +2,7 @@
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Windows.Input;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
@@ -62,10 +63,15 @@ public class MainWindowViewModel : ViewModelBase
             .ObserveOn(RxApp.MainThreadScheduler)
             .ToProperty(this, x => x.SelectedCards, out _selectedCards);
 
+        this.WhenAnyValue(x => x.SelectedCards)
+            .Do(_ => LoadImages())
+            .Subscribe();
+
         this.WhenAnyValue<MainWindowViewModel, bool, CardItemViewModel?>(x => x.SelectedCard, x => x != null)
             .ObserveOn(RxApp.MainThreadScheduler)
             .ToProperty(this, x => x.IsCardOpen, out _isCardOpen);
     }
+    private CancellationTokenSource? tokenSource;
     public CardViewModel CardViewModel { get; }
 
     public bool IsCardOpen { get => _isCardOpen.Value; }
@@ -108,8 +114,13 @@ public class MainWindowViewModel : ViewModelBase
         return res;
     }
     private CardItemViewModel CreateCardItem(Card card)
+        => CreateCardItem(card, false);
+    private CardItemViewModel CreateCardItem(Card card, bool loadImage)
     {
         var res = new CardItemViewModel(card);
+        if (loadImage)
+            Task.Run(async () => await res.LoadImage(CancellationToken.None));
+
         res.DeleteCommand
             .Where(success => success)
             .Subscribe(_ => DeleteCard(res));
@@ -125,6 +136,17 @@ public class MainWindowViewModel : ViewModelBase
     {
         SelectedCard = null;
         return new(_cards.GetByCategory(category).Select(CreateCardItem));
+    }
+    private async void LoadImages()
+    {
+        tokenSource?.Cancel();
+        tokenSource = new();
+        var token = tokenSource.Token;
+        foreach (var card in SelectedCards)
+        {
+            if (!token.IsCancellationRequested)
+                await card.LoadImage(token);
+        }
     }
 
     private async Task AddCategory()
@@ -172,7 +194,7 @@ public class MainWindowViewModel : ViewModelBase
             if (card.Category == null && SelectedCategory.Category.CategoryId == 0
                 || (SelectedCategory.Category.CategoryId == card.Category?.CategoryId))
             {
-                SelectedCards.Add(CreateCardItem(card));
+                SelectedCards.Add(CreateCardItem(card, true));
             }
         }
     }

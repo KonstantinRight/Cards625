@@ -27,5 +27,6 @@
 			</ComboBox.ItemTemplate>
 		</ComboBox>
 		<Button Command="{Binding AddCardCommand}" IsEnabled="{Binding !AreFieldsEmpty}" HorizontalAlignment="Center" Margin="5">Add</Button>
+		<ProgressBar IsIndeterminate="true" IsVisible="{Binding IsBusy}"/>
 	</StackPanel>
 </Window>

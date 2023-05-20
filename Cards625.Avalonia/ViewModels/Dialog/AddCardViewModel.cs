@@ -4,6 +4,7 @@ using System.Web;
 using System.Net.Http;
 using System.Reactive;
 using System.Reactive.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Windows.Input;
@@ -40,17 +41,20 @@ public class AddCardViewModel : ViewModelBase
     }
     public bool IsOnline { get; }
     public IReadOnlyCollection<Category> Categories { get; }
+    private CancellationTokenSource TokenSource { get; } = new();
 
     private string? _url;
     private string? _path;
     private string _name = null!;
     private Category _selectedCategory;
     private ObservableAsPropertyHelper<bool> _areFieldsEmpty;
+    private bool _isBusy;
     public string? Url { get => _url; set => this.RaiseAndSetIfChanged(ref _url, value, nameof(Url)); }
     public string? Path { get => _path; set => this.RaiseAndSetIfChanged(ref _path, value, nameof(Path)); }
     public string Name { get => _name; set => this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); }
     public Category SelectedCategory { get => _selectedCategory; set => this.RaiseAndSetIfChanged(ref _selectedCategory, value, nameof(SelectedCategory)); }
     public bool AreFieldsEmpty { get => _areFieldsEmpty.Value; }
+    public bool IsBusy { get => _isBusy; set => this.RaiseAndSetIfChanged(ref _isBusy, value); }
 
     public Interaction<Unit, IStorageFile?> FileInteraction { get; } = new();
     public Interaction<string, Unit> AlertInteraction { get; } = new();
@@ -69,28 +73,38 @@ public class AddCardViewModel : ViewModelBase
     public ReactiveCommand<Unit, Card?> AddCardCommand  { get; }
     private async Task<Card?> AddCard()
     {
+        IsBusy = true;
         byte[] picture;
-        if (IsOnline)
+        var token = TokenSource.Token;
+
+        try
         {
-            try
+            if (IsOnline)
             {
-                picture = await _httpClient!.GetByteArrayAsync(Url);
+                picture = await _httpClient!.GetByteArrayAsync(Url, token);
             }
-            catch (Exception ex)
+            else
             {
-                await AlertInteraction.Handle(ex.Message);
-                return null;
+                if (!File.Exists(Path))
+                {
+                    await AlertInteraction.Handle("File not found");
+                    return null;
+                }
+                picture = await File.ReadAllBytesAsync(Path, token);
             }
         }
-        else
+        catch (OperationCanceledException) 
         {
-            if (!File.Exists(Path))
-            {
-                await AlertInteraction.Handle("File not found");
-                return null;
-            }
-            picture = File.ReadAllBytes(Path);
+            return null;
         }
+        catch (Exception ex)
+        {
+            await AlertInteraction.Handle(ex.Message);
+            return null;
+        }
+
+        if (token.IsCancellationRequested)
+            return null;
 
         if (ValidateImage(picture))
         {
@@ -126,5 +140,11 @@ public class AddCardViewModel : ViewModelBase
         {
             return false;
         }
+    }
+
+    public void Dispose()
+    {
+        TokenSource.Cancel();
+        TokenSource.Dispose();
     }
 }

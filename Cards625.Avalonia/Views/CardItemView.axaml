@@ -18,7 +18,8 @@
 				<ControlTemplate TargetType="{x:Type Button}">
 					<Border CornerRadius="10" ClipToBounds="True">
 						<Panel>
-							<Image Width="100" Height="100" Stretch="Uniform" Source="{Binding Image}"/>
+							<Image Width="{Binding Size}" Height="{Binding Size}" Stretch="Uniform" Source="{Binding Image}"/>
+							<Panel Background="LightGray" IsVisible="{Binding Image, Converter={x:Static ObjectConverters.IsNull}}"/>
 						</Panel>
 					</Border>								
 				</ControlTemplate>
