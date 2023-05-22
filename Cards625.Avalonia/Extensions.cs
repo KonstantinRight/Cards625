@@ -3,6 +3,7 @@ using System.Reactive;
 using System.Threading.Tasks;
 using Avalonia.Controls;
 using ReactiveUI;
+using Cards625.Avalonia.Views;
 using Cards625.Avalonia.Views.Dialog;
 using Cards625.Avalonia.ViewModels.Dialog;
 
@@ -31,5 +32,21 @@ public static class Extensions
         {
             throw new NotImplementedException();
         }
+    }
+    public static IDisposable Register<TWindow, TInput, TOutput>(this IControl view, Window recipient, Interaction<TInput, TOutput> interaction)
+        where TWindow : Window, new()
+        => interaction.RegisterHandler(async (InteractionContext<TInput, TOutput> interaction) =>
+        {
+            var dialog = new TWindow();
+            dialog.DataContext = interaction.Input;
+
+            var result = await dialog.ShowDialog<TOutput>(recipient);
+            interaction.SetOutput(result);
+        });
+
+    public static IDisposable Register<TWindow, TInput, TOutput>(this IControl view, Interaction<TInput, TOutput> interaction)
+        where TWindow : Window, new()
+    {
+        return view.Register<TWindow, TInput, TOutput>(MainWindow.Get(), interaction);
     }
 }

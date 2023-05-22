@@ -1,0 +1,46 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:views="clr-namespace:Cards625.Avalonia.Views"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Cards625.Avalonia.Views.ExplorerView">
+
+	<DockPanel>
+		<Menu DockPanel.Dock="Top">
+			<MenuItem Header="File">
+				<MenuItem Header="Add Category" Command="{Binding AddCategoryCommand}"></MenuItem>
+				<MenuItem Header="Add Card (Download)" Command="{Binding AddCardOnlineCommand}"></MenuItem>
+				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
+			</MenuItem>
+		</Menu>
+		<Panel DockPanel.Dock="Left" Width="200">
+			<ListBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
+		</Panel>
+		<Panel>
+			<ScrollViewer IsVisible="{Binding CardViewModel, Converter={x:Static ObjectConverters.IsNull}}">
+				<ItemsControl Items="{Binding SelectedCards}">
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel />
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+				</ItemsControl>
+			</ScrollViewer>
+			<ContentControl Content="{Binding CardViewModel}"/>
+		</Panel>
+	</DockPanel>
+	<UserControl.KeyBindings>
+		<KeyBinding Gesture="Ctrl+Q" Command="{Binding AddCategoryCommand}"/>
+		<KeyBinding Gesture="Ctrl+W" Command="{Binding AddCardOnlineCommand}"/>
+		<KeyBinding Gesture="Ctrl+E" Command="{Binding AddCardOfflineCommand}"/>
+
+		<KeyBinding Gesture="Up" Command="{Binding PreviousCategoryCommand}"/>
+		<KeyBinding Gesture="Down" Command="{Binding NextCategoryCommand}"/>
+		<KeyBinding Gesture="Left" Command="{Binding PreviousImageCommand}"/>
+		<KeyBinding Gesture="Right" Command="{Binding NextImageCommand}"/>
+		<KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
+		<KeyBinding Gesture="Space" Command="{Binding SwitchNameStateCommand}"/>
+	</UserControl.KeyBindings>
+
+</UserControl>

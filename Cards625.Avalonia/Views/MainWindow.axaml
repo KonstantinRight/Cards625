@@ -14,43 +14,6 @@
              to set the actual DataContext for runtime, set the DataContext property in code (look at App.axaml.cs) -->
         <vm:MainWindowViewModel/>
     </Design.DataContext>
-
-	<DockPanel>
-		<Menu DockPanel.Dock="Top">
-			<MenuItem Header="File">
-				<MenuItem Header="Add Category" Command="{Binding AddCategoryCommand}"></MenuItem>
-				<MenuItem Header="Add Card (Download)" Command="{Binding AddCardOnlineCommand}"></MenuItem>
-				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
-			</MenuItem>
-		</Menu>
-		<Panel DockPanel.Dock="Left" Width="200">
-			<ListBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
-		</Panel>
-		<Panel>
-			<ScrollViewer IsVisible="{Binding !IsCardOpen}">
-				<ItemsControl Items="{Binding SelectedCards}" IsVisible="{Binding !IsCardOpen}">
-					<ItemsControl.ItemsPanel>
-						<ItemsPanelTemplate>
-							<WrapPanel />
-						</ItemsPanelTemplate>
-					</ItemsControl.ItemsPanel>
-				</ItemsControl>
-			</ScrollViewer>
-			<Panel IsVisible="{Binding IsCardOpen}">
-				<views:CardView DataContext="{Binding CardViewModel}"/>
-			</Panel>
-		</Panel>
-	</DockPanel>
-	<Window.KeyBindings>
-		<KeyBinding Gesture="Ctrl+Q" Command="{Binding AddCategoryCommand}"/>
-		<KeyBinding Gesture="Ctrl+W" Command="{Binding AddCardOnlineCommand}"/>
-		<KeyBinding Gesture="Ctrl+E" Command="{Binding AddCardOfflineCommand}"/>
-		
-		<KeyBinding Gesture="Up" Command="{Binding PreviousCategoryCommand}"/>
-		<KeyBinding Gesture="Down" Command="{Binding NextCategoryCommand}"/>
-		<KeyBinding Gesture="Left" Command="{Binding PreviousImageCommand}"/>
-		<KeyBinding Gesture="Right" Command="{Binding NextImageCommand}"/>
-		<KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
-		<KeyBinding Gesture="Space" Command="{Binding SwitchNameStateCommand}"/>
-	</Window.KeyBindings>
+	
+	<ContentControl Content="{Binding Page}"/>
 </Window>
