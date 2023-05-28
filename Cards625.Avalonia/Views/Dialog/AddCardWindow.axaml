@@ -19,7 +19,7 @@
 				<TextBox Text="{Binding Path}" IsEnabled="false"/>
 			</DockPanel>
 			<TextBox Watermark="Name" Text="{Binding Name}"/>
-			<ComboBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
+			<ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
 				<ComboBox.ItemTemplate>
 					<DataTemplate>
 						<TextBlock Text="{Binding Name}"/>

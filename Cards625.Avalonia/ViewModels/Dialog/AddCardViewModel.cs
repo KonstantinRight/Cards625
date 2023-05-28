@@ -62,13 +62,11 @@ public class AddCardViewModel : ViewModelBase
     private async Task OpenFile()
     {
         var file = await FileInteraction.Handle(Unit.Default);
-        Uri? uri = null;
-        file?.TryGetUri(out uri);
-        if (file == null || uri == null)
+        if (file == null)
             return;
 
-        Path = HttpUtility.UrlDecode(uri.AbsolutePath);
-        Name = System.IO.Path.GetFileNameWithoutExtension(Path);
+        Path = HttpUtility.UrlDecode(file.Path.AbsolutePath);
+        Name = System.IO.Path.GetFileNameWithoutExtension(file.Name);
     }
     public ReactiveCommand<Unit, Card?> AddCardCommand  { get; }
     private async Task<Card?> AddCard()

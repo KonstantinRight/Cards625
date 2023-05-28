@@ -22,11 +22,11 @@
 			</MenuItem>
 		</Menu>
 		<Panel DockPanel.Dock="Left" Width="200">
-			<ListBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
+			<ListBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>
 		</Panel>
 		<Panel>
 			<ScrollViewer IsVisible="{Binding CardViewModel, Converter={x:Static ObjectConverters.IsNull}}">
-				<ItemsControl Items="{Binding SelectedCards}">
+				<ItemsControl ItemsSource="{Binding SelectedCards}">
 					<ItemsControl.ItemsPanel>
 						<ItemsPanelTemplate>
 							<WrapPanel />

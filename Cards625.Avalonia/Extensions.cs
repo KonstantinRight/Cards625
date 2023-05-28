@@ -10,12 +10,12 @@ using Cards625.Avalonia.ViewModels.Dialog;
 namespace Cards625.Avalonia;
 public static class Extensions
 {
-    public static async Task ShowMessage(this IControl view, InteractionContext<string, Unit> handler)
+    public static async Task ShowMessage(this Control view, InteractionContext<string, Unit> handler)
     {
         await view.ShowMessage(handler.Input);
         handler.SetOutput(Unit.Default);
     }
-    public static async Task ShowMessage(this IControl view, string message)
+    public static async Task ShowMessage(this Control view, string message)
     {
         if (view is Window window)
         {
@@ -26,14 +26,14 @@ public static class Extensions
         }
         else if (view is UserControl control)
         {
-            await control.Parent!.ShowMessage(message);
+            await ((UserControl)control.Parent!).ShowMessage(message);
         }
         else
         {
             throw new NotImplementedException();
         }
     }
-    public static IDisposable Register<TWindow, TInput, TOutput>(this IControl view, Window recipient, Interaction<TInput, TOutput> interaction)
+    public static IDisposable Register<TWindow, TInput, TOutput>(this Control view, Window recipient, Interaction<TInput, TOutput> interaction)
         where TWindow : Window, new()
         => interaction.RegisterHandler(async (InteractionContext<TInput, TOutput> interaction) =>
         {
@@ -44,7 +44,7 @@ public static class Extensions
             interaction.SetOutput(result);
         });
 
-    public static IDisposable Register<TWindow, TInput, TOutput>(this IControl view, Interaction<TInput, TOutput> interaction)
+    public static IDisposable Register<TWindow, TInput, TOutput>(this Control view, Interaction<TInput, TOutput> interaction)
         where TWindow : Window, new()
     {
         return view.Register<TWindow, TInput, TOutput>(MainWindow.Get(), interaction);

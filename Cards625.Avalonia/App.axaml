@@ -1,13 +1,14 @@
 <Application xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:local="using:Cards625.Avalonia"
-             x:Class="Cards625.Avalonia.App">
+             x:Class="Cards625.Avalonia.App"
+			 RequestedThemeVariant="Light">
     <Application.DataTemplates>
         <local:ViewLocator/>
     </Application.DataTemplates>
 
     <Application.Styles>
-		<FluentTheme Mode="Light"/>
+		<FluentTheme/>
 		<StyleInclude Source="avares://Cards625.Avalonia/Icons.axaml" />
     </Application.Styles>
 </Application>
