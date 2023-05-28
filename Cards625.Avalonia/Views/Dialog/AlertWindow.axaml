@@ -5,13 +5,15 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Cards625.Avalonia.Views.Dialog.AlertWindow"
         Title="Alert"
-		Width="300" Height="100"
         WindowStartupLocation="CenterOwner"
-		CanResize="False">
-	
+		CanResize="False"
+		MinWidth="250"
+		SizeToContent="WidthAndHeight">
 
-	<StackPanel VerticalAlignment="Center">
-		<TextBlock Text="{Binding Text}" HorizontalAlignment="Center" Margin="10"/>
-        <Button Content="OK" Command="{Binding OkCommand}" HorizontalAlignment="Center"/>
-	</StackPanel>
+	<Border Padding="10">
+		<StackPanel VerticalAlignment="Center">
+			<TextBlock MaxWidth="400" TextWrapping="Wrap" Text="{Binding Text}" HorizontalAlignment="Center" Margin="10"/>
+			<Button Content="OK" Command="{Binding OkCommand}" HorizontalAlignment="Center"/>
+		</StackPanel>
+	</Border>
 </Window>

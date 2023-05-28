@@ -5,15 +5,19 @@
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Cards625.Avalonia.Views.Dialog.ConfirmWindow"
         Title="Confirmation"
-		Width="200" Height="100"
+		
+		MinWidth="250"
+		SizeToContent="Height"
         WindowStartupLocation="CenterOwner"
 		CanResize="False">
 
-	<StackPanel>
-		<TextBlock Text="{Binding Text}" HorizontalAlignment="Center" Margin="10"/>
-		<Panel HorizontalAlignment="Center">
-			<Button Content="OK" Command="{Binding OkCommand}"/>
-			<Button Content="Cancel" Command="{Binding CancelCommand}" Margin="60, 0, 0, 0"/>
-		</Panel>
-	</StackPanel>
+	<Border Padding="10">
+		<StackPanel Spacing="10">
+			<TextBlock Text="{Binding Text}" HorizontalAlignment="Center"/>
+			<StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Spacing="10">
+				<Button Content="OK" Command="{Binding OkCommand}"/>
+				<Button Content="Cancel" Command="{Binding CancelCommand}"/>
+			</StackPanel>
+		</StackPanel>
+	</Border>
 </Window>
