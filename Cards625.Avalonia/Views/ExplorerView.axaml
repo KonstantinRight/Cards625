@@ -13,6 +13,13 @@
 				<MenuItem Header="Add Card (Download)" Command="{Binding AddCardOnlineCommand}"></MenuItem>
 				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
 			</MenuItem>
+			<MenuItem Header="View">
+				<MenuItem StaysOpenOnClick="True" Header="Random Order" Command="{Binding SwitchRandomOrderCommand}">
+					<MenuItem.Icon>
+						<PathIcon IsVisible="{Binding IsRandomOrder}" Data="{StaticResource checkmark_regular}" />
+					</MenuItem.Icon>
+				</MenuItem>
+			</MenuItem>
 		</Menu>
 		<Panel DockPanel.Dock="Left" Width="200">
 			<ListBox Items="{Binding Categories}" SelectedItem="{Binding SelectedCategory}"/>

@@ -41,6 +41,7 @@ public partial class App : Application
         DependencyFactory.Register<ICategoryStorage>(new CategoryStorage(ctx));
 
         DependencyFactory.Register(new ImageCache());
+        DependencyFactory.Register(new ApplicationSettings());
     }
 
     public override void OnFrameworkInitializationCompleted()

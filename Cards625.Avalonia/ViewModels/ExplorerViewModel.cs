@@ -3,10 +3,10 @@ using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading;
+using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using System.Threading.Tasks;
 using ReactiveUI;
 using DynamicData;
 using DynamicData.Binding;
@@ -14,6 +14,7 @@ using Cards625.Core.Models;
 using Cards625.Core.Services;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.ViewModels.Dialog;
+using Cards625.Avalonia.Services;
 
 namespace Cards625.Avalonia.ViewModels;
 
@@ -23,27 +24,27 @@ public class ExplorerViewModel : ViewModelBase
     private readonly ICategoryStorage _categories = null!;
     [Inject]
     private readonly ICardStorage _cards = null!;
+    [Inject]
+    private readonly ApplicationSettings _applicationSettings = null!;
     public ExplorerViewModel()
     {
         AddCategoryCommand = ReactiveCommand.CreateFromTask(AddCategory);
         AddCardOnlineCommand = ReactiveCommand.CreateFromTask(AddCardOnline);
         AddCardOfflineCommand = ReactiveCommand.CreateFromTask(AddCardOffline);
 
-        OpenCardCommand = ReactiveCommand.CreateFromTask<CardItemViewModel>(OpenCard);
+        OpenCardCommand = ReactiveCommand.CreateFromTask<CardItemViewModel>(cardItem => OpenCard(cardItem, CardViewModel.ShuffleMode.Forward));
         NextImageCommand = ReactiveCommand.CreateFromTask(NextImage);
         PreviousImageCommand = ReactiveCommand.CreateFromTask(PreviousImage);
         NextCategoryCommand = ReactiveCommand.Create(NextCategory);
         PreviousCategoryCommand = ReactiveCommand.Create(PreviousCategory);
 
         CloseCommand = ReactiveCommand.Create(Close);
-        SwitchNameStateCommand = ReactiveCommand.Create(() =>
-        {
-            if (CardViewModel != null)
-                CardViewModel.IsShowName = !CardViewModel.IsShowName;
-        });
+        SwitchNameStateCommand = ReactiveCommand.Create(SwitchNameDisplay);
+        SwitchRandomOrderCommand = ReactiveCommand.Create(Reshuffle);
 
         Categories = new();
         Categories.ObserveCollectionChanges()
+            .ObserveOn(RxApp.MainThreadScheduler)
             .Where(args => args.EventArgs.Action is
                 NotifyCollectionChangedAction.Add or
                 NotifyCollectionChangedAction.Remove or
@@ -67,6 +68,7 @@ public class ExplorerViewModel : ViewModelBase
             .ToProperty(this, x => x.SelectedCards, out _selectedCards);
 
         this.WhenAnyValue(x => x.SelectedCards)
+            .ObserveOn(RxApp.MainThreadScheduler)
             .Do(_ => LoadImages())
             .Subscribe();
     }
@@ -74,6 +76,8 @@ public class ExplorerViewModel : ViewModelBase
     public CardViewModel? CardViewModel { get => _cardViewModel; private set => this.RaiseAndSetIfChanged(ref _cardViewModel, value); }
     private CardViewModel? _cardViewModel;
 
+    public bool IsRandomOrder { get => _isRandomOrder; set => this.RaiseAndSetIfChanged(ref _isRandomOrder, value); }
+    public bool _isRandomOrder;
     public ObservableCollection<CardItemViewModel> SelectedCards { get => _selectedCards.Value; }
     private ObservableAsPropertyHelper<ObservableCollection<CardItemViewModel>> _selectedCards;
     public ObservableCollection<CategoryViewModel> Categories { get; private set; }
@@ -91,6 +95,7 @@ public class ExplorerViewModel : ViewModelBase
     public ICommand OpenCardCommand { get; }
     public ICommand CloseCommand { get; }
     public ICommand SwitchNameStateCommand { get; }
+    public ICommand SwitchRandomOrderCommand { get; }
     public ICommand PreviousImageCommand { get; }
     public ICommand NextImageCommand { get; }
     public ICommand PreviousCategoryCommand { get; }
@@ -104,9 +109,9 @@ public class ExplorerViewModel : ViewModelBase
             .Subscribe(_ => DeleteCategory(res));
         return res;
     }
-    private CardViewModel CreateCard(CardItemViewModel cardItem)
+    private CardViewModel CreateCard(CardItemViewModel cardItem, CardViewModel.ShuffleMode shuffleMode)
     {
-        var res = new CardViewModel(cardItem);
+        var res = new CardViewModel(cardItem, SelectedCards, _applicationSettings.IsShowingName, shuffleMode);
         res.CloseCommand.Subscribe(_ => Close());
         return res;
     }
@@ -131,7 +136,7 @@ public class ExplorerViewModel : ViewModelBase
             .Where(success => success)
             .Subscribe(_ => DeleteCard(res));
 
-        res.OpenCardCommand.Subscribe(async _ => await OpenCard(res));
+        res.OpenCardCommand.Subscribe(async _ => await OpenCard(res, CardViewModel.ShuffleMode.Forward));
         return res;
     }
     private ObservableCollection<CardItemViewModel> FilterCards(Category category)
@@ -201,15 +206,10 @@ public class ExplorerViewModel : ViewModelBase
         }
     }
 
-    private async Task OpenCard(CardItemViewModel card)
+    private async Task OpenCard(CardItemViewModel card, CardViewModel.ShuffleMode shuffleMode)
     {
-        CardViewModel = CreateCard(card);
+        CardViewModel = CreateCard(card, shuffleMode);
         await CardViewModel.ChangeCard(card);
-    }
-    private async Task ChangeCard(CardItemViewModel card)
-    {
-        if (CardViewModel != null)
-            await CardViewModel.ChangeCard(card);
     }
     private void DeleteCard(CardItemViewModel card)
     {
@@ -221,28 +221,16 @@ public class ExplorerViewModel : ViewModelBase
     private async Task PreviousImage()
     {
         if (CardViewModel != null)
-        {
-            var index = SelectedCards.IndexOf(CardViewModel.CardItem) - 1;
-            if (index >= 0)
-                await ChangeCard(SelectedCards[index]);
-        }
-        else
-        {
-            OpenCardCommand.Execute(SelectedCards.Last());
-        }
+            await CardViewModel.Previous();
+        else if (SelectedCards.Any())
+            await OpenCard(SelectedCards.Last(), CardViewModel.ShuffleMode.Backward);
     }
     private async Task NextImage()
     {
         if (CardViewModel != null)
-        {
-            var index = SelectedCards.IndexOf(CardViewModel.CardItem) + 1;
-            if (index < SelectedCards.Count)
-                await ChangeCard(SelectedCards[index]);
-        }
-        else
-        {
-            OpenCardCommand.Execute(SelectedCards.First());
-        }
+            await CardViewModel.Next();
+        else if (SelectedCards.Any())
+            await OpenCard(SelectedCards.First(), CardViewModel.ShuffleMode.Forward);
     }
     private void PreviousCategory()
     {
@@ -255,5 +243,23 @@ public class ExplorerViewModel : ViewModelBase
         var index = Categories.IndexOf(SelectedCategory) + 1;
         if (index < Categories.Count)
             SelectedCategory = Categories[index];
+    }
+    private void SwitchNameDisplay()
+    {
+        if (CardViewModel != null)
+        {
+            _applicationSettings.IsShowingName = !_applicationSettings.IsShowingName;
+            CardViewModel.IsShowingName = _applicationSettings.IsShowingName;
+        }
+    }
+    private void Reshuffle()
+    {
+        IsRandomOrder = !IsRandomOrder;
+        _applicationSettings.IsRandomOrder = IsRandomOrder;
+
+        if (IsRandomOrder)
+            CardViewModel?.Shuffle(CardViewModel.ShuffleMode.Default);
+        else
+            CardViewModel?.ResetShuffle();
     }
 }
