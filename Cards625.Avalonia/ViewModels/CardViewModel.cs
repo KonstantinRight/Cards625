@@ -5,6 +5,7 @@ using System.Reactive;
 using System.Reactive.Linq;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Windows.Input;
 using DynamicData;
 using Avalonia.Media.Imaging;
 using ReactiveUI;
@@ -30,6 +31,7 @@ public class CardViewModel : ViewModelBase
             Shuffle(shuffleMode);
 
         CloseCommand = ReactiveCommand.Create(() => { });
+        SwitchShowNameCommand = ReactiveCommand.Create(() => { IsShowingName = !IsShowingName; });
 
         this.WhenAnyValue<CardViewModel, string, CardItemViewModel>(x => x.CardItem, x => x.Name)
             .ObserveOn(RxApp.MainThreadScheduler)
@@ -63,6 +65,7 @@ public class CardViewModel : ViewModelBase
     public string Name { get => _name.Value; }
     private readonly ObservableAsPropertyHelper<string> _name;
 
+    public ICommand SwitchShowNameCommand { get; }
     public ReactiveCommand<Unit, Unit> CloseCommand { get; }
 
     public void Shuffle(ShuffleMode mode)

@@ -2,19 +2,64 @@
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:converters="clr-namespace:Cards625.Avalonia.Converters"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Cards625.Avalonia.Views.CardView">
 
-	<Grid>
-		<Grid.RowDefinitions>
-			<RowDefinition Height="Auto"/>
-			<RowDefinition Height="*"/>
-		</Grid.RowDefinitions>
-		<Panel Grid.Row="0">
-			<TextBlock IsVisible="{Binding IsShowingName}" Background="White" TextAlignment="Center" FontSize="32" Text="{Binding Name}"/>
-			<Button Focusable="False" Content="Close" HorizontalAlignment="Right" Command="{Binding CloseCommand}" Margin="10"/>
-			<CheckBox Focusable="False" Content="Show" HorizontalAlignment="Left" IsChecked="{Binding IsShowingName}" Margin="10"/>
+	<Grid RowDefinitions="65, 3*, *">
+		<Grid.Background>
+			<ImageBrush Source="{Binding Image}"/>
+ 		</Grid.Background>
+		<Grid Grid.Row="0" ColumnDefinitions="*, 104">
+			<Panel Grid.Column="0"/>
+			<Border Padding="10" Grid.Column="1">
+				<StackPanel Orientation="Horizontal" Spacing="10">
+					<StackPanel.Styles>
+						<Style Selector="Button">
+							<Setter Property="Focusable" Value="False"/>
+							<Setter Property="Foreground" Value="White"/>
+							<Setter Property="Background">
+								<Setter.Value>
+									<SolidColorBrush Color="Black" Opacity="0.5"/>
+								</Setter.Value>
+							</Setter>
+						</Style>
+					</StackPanel.Styles>
+					<Button IsVisible="{Binding IsShowingName}" Command="{Binding SwitchShowNameCommand}">
+						<PathIcon Data="{StaticResource eye_show_regular}"/>
+					</Button>
+					<Button IsVisible="{Binding !IsShowingName}" Command="{Binding SwitchShowNameCommand}">
+						<PathIcon Data="{StaticResource eye_hide_regular}"/>
+					</Button>
+					<Button Command="{Binding CloseCommand}">
+						<PathIcon Data="{StaticResource dismiss_regular}"/>
+					</Button>
+				</StackPanel>
+				
+			</Border>
+		</Grid>
+		<Panel Grid.Row="1"/>
+		<Panel Grid.Row="2" IsVisible="{Binding IsShowingName}">
+			<Panel.Styles>
+				<Style Selector="Panel">
+					<Setter Property="Background">
+						<Setter.Value>
+							<SolidColorBrush Color="Black" Opacity="0.5"/>
+						</Setter.Value>
+					</Setter>
+				</Style>
+			</Panel.Styles>
+			<Panel x:Name="textPanel">
+				<Panel.Resources>
+					<converters:HeightToSizeConverter x:Key="heightSizeConverter"/>
+				</Panel.Resources>
+				<TextBlock 
+					Foreground="White"
+					TextAlignment="Center"
+					VerticalAlignment="Center" 
+					Text="{Binding Name}"
+					FontSize="{Binding $parent.Bounds.Height, Converter={StaticResource heightSizeConverter}, ConverterParameter=0.7}" />
+			</Panel>
 		</Panel>
-		<Image Grid.Row="1" Source="{Binding Image}"/>
 	</Grid>
 </UserControl>
