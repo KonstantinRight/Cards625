@@ -13,12 +13,8 @@
 				<MenuItem Header="Add Card (Download)" Command="{Binding AddCardOnlineCommand}"></MenuItem>
 				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
 			</MenuItem>
-			<MenuItem Header="View">
-				<MenuItem StaysOpenOnClick="True" Header="Random Order" Command="{Binding SwitchRandomOrderCommand}">
-					<MenuItem.Icon>
-						<PathIcon IsVisible="{Binding IsRandomOrder}" Data="{StaticResource checkmark_regular}" />
-					</MenuItem.Icon>
-				</MenuItem>
+			<MenuItem Header="Start">
+				<MenuItem StaysOpenOnClick="True" Header="Card Show" Command="{Binding StartViewCommand}"/>
 			</MenuItem>
 		</Menu>
 		<Panel DockPanel.Dock="Left" Width="200">
@@ -37,17 +33,5 @@
 			<ContentControl Content="{Binding CardViewModel}"/>
 		</Panel>
 	</DockPanel>
-	<UserControl.KeyBindings>
-		<KeyBinding Gesture="Ctrl+Q" Command="{Binding AddCategoryCommand}"/>
-		<KeyBinding Gesture="Ctrl+W" Command="{Binding AddCardOnlineCommand}"/>
-		<KeyBinding Gesture="Ctrl+E" Command="{Binding AddCardOfflineCommand}"/>
-
-		<KeyBinding Gesture="Up" Command="{Binding PreviousCategoryCommand}"/>
-		<KeyBinding Gesture="Down" Command="{Binding NextCategoryCommand}"/>
-		<KeyBinding Gesture="Left" Command="{Binding PreviousImageCommand}"/>
-		<KeyBinding Gesture="Right" Command="{Binding NextImageCommand}"/>
-		<KeyBinding Gesture="Escape" Command="{Binding CloseCommand}"/>
-		<KeyBinding Gesture="Space" Command="{Binding SwitchNameStateCommand}"/>
-	</UserControl.KeyBindings>
 
 </UserControl>

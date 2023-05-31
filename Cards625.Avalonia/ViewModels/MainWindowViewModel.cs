@@ -1,10 +1,39 @@
-﻿namespace Cards625.Avalonia.ViewModels;
+﻿using System;
+using System.Reactive.Linq;
+using System.Windows.Input;
+using Cards625.Avalonia.DependencyInjection;
+using Cards625.Avalonia.Services;
+using Cards625.Avalonia.ViewModels.Dialog;
+using ReactiveUI;
+
+namespace Cards625.Avalonia.ViewModels;
 
 public class MainWindowViewModel : ViewModelBase
 {
+    [Inject]
+    private readonly BindingService _bindingService = null!;
+    public BindingService Bindings { get => _bindingService; }
     public MainWindowViewModel()
     {
-        Page = new ExplorerViewModel();
+        _page = CreateExplorer();
     }
-    public ViewModelBase Page { get; set; }
+    public ViewModelBase Page { get => _page; set => this.RaiseAndSetIfChanged(ref _page, value); }
+    private ViewModelBase _page;
+
+    public Interaction<StartViewModel, ViewModelBase?> StartInteraction { get; } = new();
+
+    private ExplorerViewModel CreateExplorer()
+    {
+        var res = new ExplorerViewModel();
+        res.StartViewCommand.Subscribe(async _ =>
+         {
+             var card = await StartInteraction.Handle(new(StartViewModel.Mode.Show)) as CardShowViewModel;
+             if (card == null)
+                 return;
+
+             card.CloseCommand.Subscribe(_ => { Page = CreateExplorer(); card.Dispose(); });
+             Page = card;
+         });
+        return res;
+    }
 }

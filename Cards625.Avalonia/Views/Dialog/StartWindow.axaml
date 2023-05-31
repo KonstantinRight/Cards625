@@ -1,0 +1,57 @@
+<Window xmlns="https://github.com/avaloniaui"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+        x:Class="Cards625.Avalonia.Views.Dialog.StartWindow"
+        Title="Setup"
+		CanResize="False"
+		
+		Width="400"
+		SizeToContent="Height"
+        WindowStartupLocation="CenterOwner">
+
+	<Border Padding="10">
+		<StackPanel>
+			<DockPanel>
+				<Label DockPanel.Dock="Left" Content="Categories:"/>
+				<StackPanel DockPanel.Dock="Right" HorizontalAlignment="Right" Orientation="Horizontal" Spacing="10">
+					<Button Content="Select All" Command="{Binding SelectAllCommand}"/>
+					<Button Content="Unselect All" Command="{Binding UnselectAllCommand}"/>
+				</StackPanel>
+			</DockPanel>
+			<Panel MaxHeight="400">
+				<ScrollViewer>
+					<ItemsControl ItemsSource="{Binding Chips}">
+						<ItemsControl.Styles>
+							<Style Selector="Button">
+								<Setter Property="Margin" Value="5"/>
+							</Style>
+						</ItemsControl.Styles>
+						<ItemsControl.ItemsPanel>
+							<ItemsPanelTemplate>
+								<WrapPanel />
+							</ItemsPanelTemplate>
+						</ItemsControl.ItemsPanel>
+						<ItemsControl.ItemTemplate>
+							<DataTemplate>
+								<Button CornerRadius="50" Command="{Binding CheckCommand}">
+									<StackPanel Orientation="Horizontal">
+										<PathIcon IsVisible="{Binding IsChecked}" Data="{StaticResource checkmark_regular}"/>
+										<Label Content="{Binding Name}"/>
+									</StackPanel>
+								</Button>
+							</DataTemplate>
+						</ItemsControl.ItemTemplate>
+					</ItemsControl>				
+				</ScrollViewer>
+			</Panel>
+			<Separator/>
+			<Label Content="Settings:"/>
+			<CheckBox IsChecked="{Binding IsRandomized}" Content="Random Order"/>
+			<CheckBox IsChecked="{Binding IsShowingText}" Content="Show Text"/>
+			<Button IsEnabled="{Binding IsActive}" Command="{Binding StartCommand}" Content="Start" HorizontalAlignment="Center"/>
+		</StackPanel>
+	</Border>
+
+</Window>

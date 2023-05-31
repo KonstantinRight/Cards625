@@ -9,9 +9,17 @@ public class CardStorage : ICardStorage
     {
         _context = context;
     }
+    public Card? GetById(int id)
+    {
+        return _context.Cards.FirstOrDefault(x => x.CardId == id);
+    }
     public List<Card> GetByCategory(Category category)
     {
         return _context.Cards.Where(x => x.Category == category).ToList();
+    }
+    public List<Card> GetByCategories(IEnumerable<Category> categories)
+    {
+        return _context.Cards.Where(x => categories.Contains(x.Category)).ToList();
     }
     public void Add(Card card)
     {

@@ -9,8 +9,6 @@
 
   <ItemGroup>
     <AvaloniaResource Include="Assets\**" />
-    <Folder Include="Models\" />
-    <Folder Include="Views\Dialog\" />
     <None Remove=".gitignore" />
   </ItemGroup>
 

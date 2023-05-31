@@ -3,6 +3,9 @@ using Avalonia.ReactiveUI;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Cards625.Avalonia.ViewModels;
+using ReactiveUI;
+using Cards625.Avalonia.Views.Dialog;
+using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.Views;
 public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
@@ -10,6 +13,8 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     public MainWindow()
     {
         InitializeComponent();
+
+        this.WhenActivated(x => x(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.StartInteraction)));
     }
     public static MainWindow Get()
     {

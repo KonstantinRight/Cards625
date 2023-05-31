@@ -42,6 +42,7 @@ public partial class App : Application
 
         DependencyFactory.Register(new ImageCache());
         DependencyFactory.Register(new ApplicationSettings());
+        DependencyFactory.Register(new BindingService());
     }
 
     public override void OnFrameworkInitializationCompleted()

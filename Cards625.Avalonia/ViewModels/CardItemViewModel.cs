@@ -35,13 +35,13 @@ public class CardItemViewModel : ViewModelBase
     }
     public async Task LoadImage(CancellationToken token)
     {
-        var cached = _imageCache.Get(Card.CardId);
+        var cached = _imageCache.GetPreview(Card.CardId);
         if (cached == null)
         {
             using var imageStream = new MemoryStream(Card.Image);
             Image = await Task.Run(() => Bitmap.DecodeToHeight(imageStream, Size * 2), token);
 
-            _imageCache.Set(Card.CardId, Image);
+            _imageCache.SetPreview(Card.CardId, Image);
         }
         else
             Image = cached;

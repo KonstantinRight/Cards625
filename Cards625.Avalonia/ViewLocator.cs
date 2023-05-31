@@ -1,15 +1,24 @@
+using System;
+using System.Reflection;
 using Avalonia.Controls;
 using Avalonia.Controls.Templates;
+using Cards625.Avalonia.Attributes;
 using Cards625.Avalonia.ViewModels;
-using System;
 
 namespace Cards625.Avalonia;
 public class ViewLocator : IDataTemplate
 {
     public Control Build(object? data)
     {
-        var name = data.GetType().FullName!.Replace("ViewModel", "View");
-        var type = Type.GetType(name);
+        var vm = data.GetType();
+        var name = vm.FullName!.Replace("ViewModel", "View");
+        Type? type = null;
+
+        var viewAttr = vm.GetCustomAttribute(typeof(ViewAttribute), false) as ViewAttribute;
+        if (viewAttr != null)
+            type = viewAttr.View;
+        else
+            type = Type.GetType(name);
 
         if (type != null)
         {

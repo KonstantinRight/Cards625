@@ -16,4 +16,18 @@
     </Design.DataContext>
 	
 	<ContentControl Content="{Binding Page}"/>
+
+	<Window.KeyBindings>
+		<KeyBinding Gesture="Ctrl+Q" Command="{Binding Bindings.CtrlQCommand}"/>
+		<KeyBinding Gesture="Ctrl+W" Command="{Binding Bindings.CtrlWCommand}"/>
+		<KeyBinding Gesture="Ctrl+E" Command="{Binding Bindings.CtrlECommand}"/>
+		
+		<KeyBinding Gesture="Space" Command="{Binding Bindings.SpaceCommand}"/>
+		<KeyBinding Gesture="Escape" Command="{Binding Bindings.EscCommand}"/>
+
+		<KeyBinding Gesture="Up" Command="{Binding Bindings.ArUpCommand}"/>
+		<KeyBinding Gesture="Down" Command="{Binding Bindings.ArDownCommand}"/>
+		<KeyBinding Gesture="Left" Command="{Binding Bindings.ArLeftCommand}"/>
+		<KeyBinding Gesture="Right" Command="{Binding Bindings.ArRightCommand}"/>
+	</Window.KeyBindings>
 </Window>
