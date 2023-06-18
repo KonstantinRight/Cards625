@@ -15,6 +15,7 @@ using Cards625.Core.Services;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.Services;
+using Cards625.Avalonia.ViewModels.Interfaces;
 
 namespace Cards625.Avalonia.ViewModels;
 
@@ -44,6 +45,7 @@ public class ExplorerViewModel : ViewModelBase
         SwitchNameStateCommand = ReactiveCommand.Create(SwitchNameDisplay);
 
         StartViewCommand = ReactiveCommand.Create(() => { });
+        StartQuizCommand = ReactiveCommand.Create(() => { });
 
         Categories = new();
         Categories.ObserveCollectionChanges()
@@ -105,6 +107,7 @@ public class ExplorerViewModel : ViewModelBase
     public ICommand PreviousCategoryCommand { get; }
     public ICommand NextCategoryCommand { get; }
     public ReactiveCommand<Unit, Unit> StartViewCommand { get; }
+    public ReactiveCommand<Unit, Unit> StartQuizCommand { get; }
 
     private CategoryViewModel CreateCategory(Category category)
     {
@@ -153,18 +156,7 @@ public class ExplorerViewModel : ViewModelBase
     }
     private async void LoadImages()
     {
-        tokenSource?.Cancel();
-        tokenSource = new();
-        var token = tokenSource.Token;
-        
-        if (SelectedCards == null)
-            return;
-        
-        foreach (var card in SelectedCards)
-        {
-            if (!token.IsCancellationRequested)
-                await card.LoadImage(token);
-        }
+        await Utilities.Utils.LoadImages(tokenSource, SelectedCards?.Cast<IPreviewImage>());
     }
 
     private async Task AddCategory()

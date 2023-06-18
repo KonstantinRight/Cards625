@@ -15,6 +15,7 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
         InitializeComponent();
 
         this.WhenActivated(x => x(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.StartInteraction)));
+        this.WhenActivated(x => x(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.QuizInteraction)));
     }
     public static MainWindow Get()
     {

@@ -14,7 +14,8 @@
 				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
 			</MenuItem>
 			<MenuItem Header="Start">
-				<MenuItem StaysOpenOnClick="True" Header="Card Show" Command="{Binding StartViewCommand}"/>
+				<MenuItem StaysOpenOnClick="True" Header="Viewing" Command="{Binding StartViewCommand}"/>
+				<MenuItem StaysOpenOnClick="True" Header="Quiz" Command="{Binding StartQuizCommand}"/>
 			</MenuItem>
 		</Menu>
 		<Panel DockPanel.Dock="Left" Width="200">

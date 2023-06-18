@@ -13,11 +13,12 @@ using Cards625.Core.Models;
 using Cards625.Core.Services;
 using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.Models;
+using Cards625.Avalonia.ViewModels.Quiz;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public class StartViewModel : ViewModelBase
 {
-    public enum Mode { Show }
+    public enum Mode { Show, Quiz }
     [Inject]
     private readonly ICategoryStorage _categoryStorage = null!;
     [Inject]
@@ -43,6 +44,14 @@ public class StartViewModel : ViewModelBase
                     await card.Load();
                     return card;
                 }
+            },
+            { Mode.Quiz, async () =>
+                {
+                    var cards = _cardStorage.GetByCategories(categoriesDictionary.Where(x => x.Key.IsChecked).Select(x => x.Value));
+                    var quiz = new QuizViewModel(cards, QuizOptionsNumber, QuizImage ? QuizViewModel.AnswerMode.Text : QuizViewModel.AnswerMode.Image);
+                    await quiz.Next();
+                    return quiz;
+                }
             }
         };
 
@@ -57,7 +66,16 @@ public class StartViewModel : ViewModelBase
     private Dictionary<Mode, Func<Task<ViewModelBase>>> _creators;
     private Dictionary<Chip, Category> categoriesDictionary = new();
     public ObservableCollection<Chip> Chips { get; } = new();
+    
+    public bool IsShowMode { get => _mode == Mode.Show; }
+    public bool IsQuizMode { get => _mode == Mode.Quiz; }
 
+    public short QuizOptionsNumber { get => _quizOptionsNumber; set => this.RaiseAndSetIfChanged(ref _quizOptionsNumber, value); }
+    private short _quizOptionsNumber = 4;
+    public bool QuizImage { get => _quizImage; set => this.RaiseAndSetIfChanged(ref _quizImage, value); }
+    private bool _quizImage = true;
+    public bool QuizText { get => _quizText; set => this.RaiseAndSetIfChanged(ref _quizText, value); }
+    private bool _quizText = false;
     public bool IsActive { get => _isActive; set => this.RaiseAndSetIfChanged(ref _isActive, value); }
     private bool _isActive;
     public bool IsRandomized { get => _isRandomized; set => this.RaiseAndSetIfChanged(ref _isRandomized, value); }

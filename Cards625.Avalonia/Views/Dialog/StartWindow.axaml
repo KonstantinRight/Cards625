@@ -48,8 +48,29 @@
 			</Panel>
 			<Separator/>
 			<Label Content="Settings:"/>
-			<CheckBox IsChecked="{Binding IsRandomized}" Content="Random Order"/>
-			<CheckBox IsChecked="{Binding IsShowingText}" Content="Show Text"/>
+			<StackPanel IsVisible="{Binding IsShowMode}">
+				<CheckBox IsChecked="{Binding IsRandomized}" Content="Random Order"/>
+				<CheckBox IsChecked="{Binding IsShowingText}" Content="Show Text"/>
+			</StackPanel>
+			<StackPanel IsVisible="{Binding IsQuizMode}">
+				<StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<Label Content="Guess by:"/>
+						<RadioButton IsChecked="{Binding QuizImage}"
+							 GroupName="QuizMode"
+							 Content="Image"
+							 Margin="0 0 5 0"/>
+						<RadioButton IsChecked="{Binding QuizText}"
+									 GroupName="QuizMode"
+									 Content="Text"/>
+					</StackPanel>
+					<StackPanel Orientation="Horizontal">
+						<Label Content="Options:"/>
+						<Label Content="{Binding QuizOptionsNumber}"/>
+					</StackPanel>
+					<Slider Minimum="2" Maximum="8" Value="{Binding QuizOptionsNumber}"/>
+				</StackPanel>
+			</StackPanel>
 			<Button IsEnabled="{Binding IsActive}" Command="{Binding StartCommand}" Content="Start" HorizontalAlignment="Center"/>
 		</StackPanel>
 	</Border>

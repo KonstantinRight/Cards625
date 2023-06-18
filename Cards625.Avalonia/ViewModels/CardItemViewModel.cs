@@ -1,5 +1,4 @@
 ﻿using System;
-using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -12,10 +11,12 @@ using Cards625.Core.Models;
 using Cards625.Core.Services;
 using Cards625.Avalonia.Services;
 using Cards625.Avalonia.DependencyInjection;
+using Cards625.Avalonia.Utilities;
 using Cards625.Avalonia.ViewModels.Dialog;
+using Cards625.Avalonia.ViewModels.Interfaces;
 
 namespace Cards625.Avalonia.ViewModels;
-public class CardItemViewModel : ViewModelBase
+public class CardItemViewModel : ViewModelBase, IPreviewImage
 {
     [Inject]
     private readonly ICardStorage _cards = null!;
@@ -35,22 +36,13 @@ public class CardItemViewModel : ViewModelBase
     }
     public async Task LoadImage(CancellationToken token)
     {
-        var cached = _imageCache.GetPreview(Card.CardId);
-        if (cached == null)
-        {
-            using var imageStream = new MemoryStream(Card.Image);
-            Image = await Task.Run(() => Bitmap.DecodeToHeight(imageStream, Size * 2), token);
-
-            _imageCache.SetPreview(Card.CardId, Image);
-        }
-        else
-            Image = cached;
+        Image = await Utils.LoadImage(_imageCache, Card, token);
     }
     public Card Card { get; }
     private string _name;
     public string Name { get => _name; set { this.RaiseAndSetIfChanged(ref _name, value, nameof(Name)); Card.Name = value; } }
 
-    public int Size { get => 100; }
+    public int Size { get => Consts.PreviewSize; }
     public Bitmap? Image { get => _image; set => this.RaiseAndSetIfChanged(ref _image, value, nameof(Image)); }
     private Bitmap? _image = null;
 

@@ -1,0 +1,44 @@
+﻿using System.Collections.Generic;
+using System.IO;
+using System.Threading;
+using System.Threading.Tasks;
+using Avalonia.Media.Imaging;
+using Cards625.Core.Models;
+using Cards625.Avalonia.Services;
+using Cards625.Avalonia.ViewModels.Interfaces;
+
+namespace Cards625.Avalonia.Utilities;
+internal static class Utils
+{
+    public static async Task LoadImages(CancellationTokenSource? tokenSource, IEnumerable<IPreviewImage>? previews)
+    {
+        tokenSource?.Cancel();
+        tokenSource = new();
+        var token = tokenSource.Token;
+
+        if (previews == null)
+            return;
+
+        foreach (var preview in previews)
+        {
+            if (!token.IsCancellationRequested)
+                await preview.LoadImage(token);
+        }
+    }
+    public static async Task<Bitmap> LoadImage(ImageCache imageCache, Card card, CancellationToken token)
+    {
+        Bitmap res;
+        var cached = imageCache.GetPreview(card.CardId);
+        if (cached == null)
+        {
+            using var imageStream = new MemoryStream(card.Image);
+            res = await Task.Run(() => Bitmap.DecodeToHeight(imageStream, Consts.PreviewSize * 2), token);
+
+            imageCache.SetPreview(card.CardId, res);
+        }
+        else
+            res = cached;
+
+        return res;
+    }
+}

@@ -1,0 +1,99 @@
+<UserControl xmlns="https://github.com/avaloniaui"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
+             x:Class="Cards625.Avalonia.Views.Quiz.QuizView"
+			 
+             xmlns:quiz="clr-namespace:Cards625.Avalonia.ViewModels.Quiz"
+             xmlns:converters="clr-namespace:Cards625.Avalonia.Converters"
+			 >
+
+	<Grid RowDefinitions="65, 3*, *">
+		<Grid.Background>
+			<ImageBrush Source="{Binding Question.Image}"/>
+		</Grid.Background>
+		<Grid Grid.Row="0" ColumnDefinitions="*, 104">
+			<Panel Grid.Column="0"/>
+			<Border Padding="10" Grid.Column="1">
+				<Border.Styles>
+					<Style Selector="Button">
+						<Setter Property="Focusable" Value="False"/>
+						<Setter Property="Foreground" Value="White"/>
+						<Setter Property="Background">
+							<Setter.Value>
+								<SolidColorBrush Color="Black" Opacity="0.5"/>
+							</Setter.Value>
+						</Setter>
+					</Style>
+				</Border.Styles>
+				<Button Command="{Binding CloseCommand}">
+					<PathIcon Data="{StaticResource dismiss_regular}"/>
+				</Button>
+			</Border>
+		</Grid>
+		<Panel Grid.Row="1">
+			<Panel.Resources>
+				<converters:HeightToSizeConverter x:Key="heightSizeConverter"/>
+			</Panel.Resources>
+			<TextBlock 
+				HorizontalAlignment="Center"
+				VerticalAlignment="Center"
+				Text="{Binding Question.Name}"
+				FontSize="{Binding $parent.Bounds.Height, Converter={StaticResource heightSizeConverter}, ConverterParameter=0.2}"/>
+		</Panel>
+		<Panel Grid.Row="2">
+			<Panel.Styles>
+				<Style Selector="Panel">
+					<Setter Property="Background">
+						<Setter.Value>
+							<SolidColorBrush Color="Black" Opacity="0.5"/>
+						</Setter.Value>
+					</Setter>
+				</Style>
+			</Panel.Styles>
+			<Panel>
+				<ItemsControl ItemsSource="{Binding Question.Answers}" IsEnabled="{Binding IsActive}" VerticalAlignment="Center" HorizontalAlignment="Center">
+					<ItemsControl.Resources>
+						<converters:HeightToSizeConverter x:Key="heightSizeConverter"/>
+					</ItemsControl.Resources>
+					<ItemsControl.ItemsPanel>
+						<ItemsPanelTemplate>
+							<WrapPanel/>
+						</ItemsPanelTemplate>
+					</ItemsControl.ItemsPanel>
+					<ItemsControl.DataTemplates>
+						<DataTemplate DataType="quiz:AnswerTextViewModel">
+							<Button Command="{Binding ClickCommand}" Margin="0 0 20 0">
+								<TextBlock
+									Foreground="{Binding Color}"
+									TextAlignment="Center"
+									VerticalAlignment="Center"
+									Text="{Binding Name}"
+									FontSize="{Binding $parent[3].Bounds.Height, Converter={StaticResource heightSizeConverter}, ConverterParameter=0.3}" />
+							</Button>
+						</DataTemplate>
+						<DataTemplate DataType="quiz:AnswerImageViewModel">
+							<Button Command="{Binding ClickCommand}" Margin="0 0 20 0">
+								<Button.Template>
+									<ControlTemplate TargetType="{x:Type Button}">
+										<Border BorderBrush="{Binding Color}" BorderThickness="3" Background="LightGray" CornerRadius="10">
+											<Border CornerRadius="10" ClipToBounds="true">
+												<Image
+													Width="{Binding $parent[5].Bounds.Height, Converter={StaticResource heightSizeConverter}, ConverterParameter=0.6}"
+													Height="{Binding $parent[5].Bounds.Height, Converter={StaticResource heightSizeConverter}, ConverterParameter=0.6}"
+													Stretch="Uniform"
+													Source="{Binding Image}"/>
+											</Border>
+										</Border>
+									</ControlTemplate>
+								</Button.Template>
+							</Button>
+						</DataTemplate>
+					</ItemsControl.DataTemplates>
+				</ItemsControl>
+			</Panel>
+		</Panel>
+	</Grid>
+	
+</UserControl>
