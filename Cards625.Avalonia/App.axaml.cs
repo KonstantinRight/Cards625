@@ -3,8 +3,6 @@ using System.Net.Http;
 using Microsoft.EntityFrameworkCore;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
-using Avalonia.Data.Core;
-using Avalonia.Data.Core.Plugins;
 using Avalonia.Markup.Xaml;
 using Cards625.Avalonia.Views;
 using Cards625.Avalonia.Services;
@@ -55,6 +53,8 @@ public partial class App : Application
             {
                 DataContext = new MainWindowViewModel(),
             };
+
+            DependencyFactory.Get<ApplicationSettings>().Load();
         }
 
         base.OnFrameworkInitializationCompleted();

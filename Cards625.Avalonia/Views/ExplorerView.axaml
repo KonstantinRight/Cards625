@@ -14,8 +14,27 @@
 				<MenuItem Header="Add Card (Local)" Command="{Binding AddCardOfflineCommand}"></MenuItem>
 			</MenuItem>
 			<MenuItem Header="Start">
-				<MenuItem StaysOpenOnClick="True" Header="Viewing" Command="{Binding StartViewCommand}"/>
-				<MenuItem StaysOpenOnClick="True" Header="Quiz" Command="{Binding StartQuizCommand}"/>
+				<MenuItem Header="Viewing" Command="{Binding StartViewCommand}"/>
+				<MenuItem Header="Quiz" Command="{Binding StartQuizCommand}"/>
+			</MenuItem>
+			<MenuItem Header="View">
+				<MenuItem Header="Theme">
+					<MenuItem Header="System" Command="{Binding SetThemeCommand}" CommandParameter="Default">
+						<MenuItem.Icon>
+							<PathIcon IsVisible="{Binding IsDefaultTheme}" Data="{StaticResource checkmark_regular}" />
+						</MenuItem.Icon>
+					</MenuItem>
+					<MenuItem Header="Light" Command="{Binding SetThemeCommand}" CommandParameter="Light">
+						<MenuItem.Icon>
+							<PathIcon IsVisible="{Binding IsLightTheme}" Data="{StaticResource checkmark_regular}" />
+						</MenuItem.Icon>
+					</MenuItem>
+					<MenuItem Header="Dark" Command="{Binding SetThemeCommand}" CommandParameter="Dark">
+						<MenuItem.Icon>
+							<PathIcon IsVisible="{Binding IsDarkTheme}" Data="{StaticResource checkmark_regular}" />
+						</MenuItem.Icon>
+					</MenuItem>
+				</MenuItem>
 			</MenuItem>
 		</Menu>
 		<Panel DockPanel.Dock="Left" Width="200">

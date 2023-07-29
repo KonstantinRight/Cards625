@@ -16,6 +16,7 @@ using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.Services;
 using Cards625.Avalonia.ViewModels.Interfaces;
+using Cards625.Avalonia.Views;
 
 namespace Cards625.Avalonia.ViewModels;
 
@@ -31,6 +32,10 @@ public class ExplorerViewModel : ViewModelBase
     private readonly BindingService _bindingService = null!;
     public ExplorerViewModel()
     {
+        UpdateTheme(_applicationSettings.Theme);
+
+        SetThemeCommand = ReactiveCommand.Create<string, Unit>(SetTheme);
+
         AddCategoryCommand = ReactiveCommand.CreateFromTask(AddCategory);
         AddCardOnlineCommand = ReactiveCommand.CreateFromTask(AddCardOnline);
         AddCardOfflineCommand = ReactiveCommand.CreateFromTask(AddCardOffline);
@@ -79,12 +84,18 @@ public class ExplorerViewModel : ViewModelBase
 
         _bindingService.Accept(this);
     }
+
     private CancellationTokenSource? tokenSource;
     public CardViewModel? CardViewModel { get => _cardViewModel; private set => this.RaiseAndSetIfChanged(ref _cardViewModel, value); }
     private CardViewModel? _cardViewModel;
 
-    public bool IsRandomOrder { get => _isRandomOrder; set => this.RaiseAndSetIfChanged(ref _isRandomOrder, value); }
-    public bool _isRandomOrder;
+    public bool IsDefaultTheme { get => _isDefaultTheme; set => this.RaiseAndSetIfChanged(ref _isDefaultTheme, value); }
+    public bool _isDefaultTheme;
+    public bool IsLightTheme { get => _isLightTheme; set => this.RaiseAndSetIfChanged(ref _isLightTheme, value); }
+    public bool _isLightTheme;
+    public bool IsDarkTheme { get => _isDarkTheme; set => this.RaiseAndSetIfChanged(ref _isDarkTheme, value); }
+    public bool _isDarkTheme;
+
     public ObservableCollection<CardItemViewModel> SelectedCards { get => _selectedCards.Value; }
     private ObservableAsPropertyHelper<ObservableCollection<CardItemViewModel>> _selectedCards;
     public ObservableCollection<CategoryViewModel> Categories { get; private set; }
@@ -94,6 +105,8 @@ public class ExplorerViewModel : ViewModelBase
     public Interaction<AddCardViewModel, Card?> AddCardInteraction { get; } = new();
     public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
     public Interaction<string, Unit> AlertInteraction { get; } = new();
+
+    public ICommand SetThemeCommand { get; }
 
     public ICommand AddCategoryCommand { get; }
     public ICommand AddCardOnlineCommand { get; }
@@ -157,6 +170,31 @@ public class ExplorerViewModel : ViewModelBase
     private async void LoadImages()
     {
         await Utilities.Utils.LoadImages(tokenSource, SelectedCards?.Cast<IPreviewImage>());
+    }
+    private void UpdateTheme(string variant)
+    {
+        IsDefaultTheme = false;
+        IsLightTheme = false;
+        IsDarkTheme = false;
+        switch (variant)
+        {
+            case "Default":
+                IsDefaultTheme = true;
+                break;
+            case "Light":
+                IsLightTheme = true;
+                break;
+            case "Dark":
+                IsDarkTheme = true;
+                break;
+        }
+    }
+
+    private Unit SetTheme(string variant)
+    {
+        UpdateTheme(variant);
+        _applicationSettings.Theme = variant;
+        return Unit.Default;
     }
 
     private async Task AddCategory()
