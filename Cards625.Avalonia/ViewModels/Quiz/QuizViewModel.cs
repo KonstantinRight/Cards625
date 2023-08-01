@@ -84,11 +84,12 @@ public class QuizViewModel : ViewModelBase, IDisposable
     }
     private IEnumerable<AnswerViewModelBase> GetAnswers(Card card)
     {
-        var cards = _cards.OrderBy(a => random.Next()).ToList();
+        var cards = _cards.OrderBy(x => random.Next()).ToList();
         cards.Remove(card);
 
         var options = cards.Take(Math.Clamp(_optionsNumber, 0, cards.Count)).ToList();
         options.Add(card);
+        options = options.OrderBy(x => random.Next()).ToList();
 
         List<AnswerViewModelBase> answers = _mode switch
         {
