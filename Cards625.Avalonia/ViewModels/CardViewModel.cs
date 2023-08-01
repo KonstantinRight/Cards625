@@ -3,176 +3,178 @@ using System.IO;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
-using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
+using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
 using Avalonia.Media.Imaging;
 using ReactiveUI;
 using Cards625.Core.Models;
-using Cards625.Core.Services;
 using Cards625.Avalonia.Views;
-using Cards625.Avalonia.Attributes;
 using Cards625.Avalonia.Services;
 using Cards625.Avalonia.DependencyInjection;
 
 namespace Cards625.Avalonia.ViewModels;
-public abstract class CardViewModelBase<T> : ViewModelBase where T : class
+public class CardViewModel : ViewModelBase
 {
-    public CardViewModelBase(IReadOnlyList<T> cards, bool isShowingName)
+    [Inject]
+    private readonly BindingService _bindingService = null!;
+
+    private InternalState state;
+    public CardViewModel(IReadOnlyList<CardItemViewModel> cards, bool isShowingName)
     {
-        _cards = new(cards);
+        state = new ExplorerState(cards); 
+        SetFields(isShowingName);
+        
+        ((ExplorerState)state).WhenAnyValue(x => x.Card, x => x?.Name)
+                              .ObserveOn(RxApp.MainThreadScheduler)
+                              .ToProperty(this, x => x.Name, out _name);
+    }
+    public CardViewModel(IReadOnlyList<Card> cards, bool isShowingName, bool isRandomized)
+    {
+        state = new ShowState(cards, isRandomized);
+        SetFields(isShowingName);
+        
+        _bindingService.Accept(this);
+
+        ((ShowState)state).WhenAnyValue(x => x.Card, x => x?.Name)
+                          .ObserveOn(RxApp.MainThreadScheduler)
+                          .ToProperty(this, x => x.Name, out _name);
+    }
+    [MemberNotNull(nameof(CloseCommand), nameof(SwitchShowNameCommand), nameof(NextCardCommand), nameof(PreviousCardCommand), nameof(_image))]
+    public void SetFields(bool isShowingName)
+    {
         _isShowingName = isShowingName;
 
         CloseCommand = ReactiveCommand.Create(() => { });
         SwitchShowNameCommand = ReactiveCommand.Create(() => { IsShowingName = !IsShowingName; });
+
+        NextCardCommand = ReactiveCommand.CreateFromTask(state.Next);
+        PreviousCardCommand = ReactiveCommand.CreateFromTask(state.Previous);
+
+        state.WhenAnyValue(x => x.Image)
+             .ObserveOn(RxApp.MainThreadScheduler)
+             .ToProperty(this, x => x.Image, out _image);
     }
-    public virtual async Task ChangeCard(T cardItem, Bitmap? bitmap = null)
+    public Task Load()
+        => state.Load();
+    public Task ChangeCard(CardItemViewModel cardItem)
     {
-        Card = cardItem;
-
-        if (bitmap == null)
-        {
-            var img = _image;
-            Image = null;
-            img?.Dispose();
-        }
-
-        var h = (int)(MainWindow.Get().Height * 0.9);
-        Image = bitmap ?? await Task.Run(() =>
-        {
-            using var imageStream = new MemoryStream(GetImage(cardItem));
-            return Bitmap.DecodeToHeight(imageStream, h);
-        });
+        if (state is ExplorerState explorer)
+            return explorer.ChangeCard(cardItem);
+        else
+            throw new InvalidOperationException($"Invalid call. This object does not accept {nameof(CardItemViewModel)} argument.");
     }
-
-    protected List<T> _cards;
-
-    protected abstract byte[] GetImage(T item);
-    public T? Card { get => _card; protected set => this.RaiseAndSetIfChanged(ref _card, value); }
-    private T? _card;
+    
     public bool IsShowingName { get => _isShowingName; set => this.RaiseAndSetIfChanged(ref _isShowingName, value, nameof(IsShowingName)); }
     private bool _isShowingName = true;
-    public virtual Bitmap? Image { get => _image; set => this.RaiseAndSetIfChanged(ref _image, value, nameof(Image)); }
-    protected Bitmap? _image;
-    public abstract string? Name { get; }
+    public Bitmap? Image { get => _image.Value; }
+    private ObservableAsPropertyHelper<Bitmap?> _image;
+    public string? Name { get => _name.Value; }
+    private ObservableAsPropertyHelper<string?> _name;
 
-    public ICommand SwitchShowNameCommand { get; }
-    public ReactiveCommand<Unit, Unit> CloseCommand { get; }
+    public ICommand SwitchShowNameCommand { get; private set; }
+    public ReactiveCommand<Unit, Unit> CloseCommand { get; private set; }
 
+    public ICommand NextCardCommand { get; private set; }
+    public ICommand PreviousCardCommand { get; private set; }
 
-    public async Task Next()
-    {
-        var index = _cards.IndexOf(Card!) + 1;
-        if (index < _cards.Count)
-            await ChangeCard(_cards[index]);
-    }
-    public async Task Previous()
-    {
-        var index = _cards.IndexOf(Card!) - 1;
-        if (index >= 0)
-            await ChangeCard(_cards[index]);
-    }
+    public Task Next()
+        => state.Next();
+    public Task Previous()
+        => state.Previous();
 
     public void Dispose()
     {
         _image?.Dispose();
     }
-}
 
-public class CardViewModel : CardViewModelBase<CardItemViewModel>
-{
-    public CardViewModel(IReadOnlyList<CardItemViewModel> cards, bool isShowingName) : base(cards, isShowingName)
+    private abstract class InternalState : ReactiveObject
     {
-        this.WhenAnyValue<CardViewModelBase<CardItemViewModel>, string?, CardItemViewModel?>(x => x.Card, x => x?.Name)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .ToProperty(this, x => x.Name, out _name);
+        public abstract Task Load();
+        public abstract Task Next();
+        public abstract Task Previous();
+
+        public abstract Bitmap? Image { get; set; }
     }
-
-    public override Bitmap? Image { get => _image ?? Card?.Image; set => this.RaiseAndSetIfChanged(ref _image, value, nameof(Image)); }
-    public override string? Name { get => _name.Value; }
-    protected ObservableAsPropertyHelper<string?> _name;
-
-    protected override byte[] GetImage(CardItemViewModel item) => item.Card.Image;
-}
-
-[ViewGeneric<CardView>]
-public class CardShowViewModel : CardViewModelBase<Card>
-{
-    [Inject]
-    private readonly BindingService _bindingService = null!;
-    [Inject]
-    private readonly ImageCache _imageCache = null!;
-    [Inject]
-    private readonly ICardStorage _cardStorage = null!;
-    public CardShowViewModel(IReadOnlyList<Card> cards, bool isShowingText, bool isRandomized) : base(cards, isShowingText)
+    private abstract class InternalState<T> : InternalState where T : class
     {
-        if (isRandomized)
-            _cards = _cards.OrderBy(a => random.Next()).ToList();
-
-        NextCardCommand = ReactiveCommand.CreateFromTask(Next);
-        PreviousCardCommand = ReactiveCommand.CreateFromTask(Previous);
-
-        this.WhenAnyValue<CardViewModelBase<Card>, string?, Card?>(x => x.Card, x => x?.Name)
-            .ObserveOn(RxApp.MainThreadScheduler)
-            .ToProperty(this, x => x.Name, out _name);
-
-        _bindingService.Accept(this);
-    }
-
-    protected override byte[] GetImage(Card item) => item.Image;
-    public override string? Name { get => _name.Value; }
-    protected ObservableAsPropertyHelper<string?> _name;
-
-    public Task Load() => ChangeCard(_cards.First());
-    private CancellationTokenSource TokenSource = new();
-    private static Random random = new Random();
-
-    public override async Task ChangeCard(Card cardItem, Bitmap? bitmap = null)
-    {
-        if (bitmap != null)
-            throw new NotImplementedException();
-
-        TokenSource.Cancel();
-        TokenSource.Dispose();
-        TokenSource = new();
-        var token = TokenSource.Token;
-
-        var ind = _cards.IndexOf(cardItem);
-        var ids = new List<int> { cardItem.CardId };
-        if (ind - 1 >= 0)
-            ids.Add(_cards[ind - 1].CardId);
-        if (ind + 1 < _cards.Count)
-            ids.Add(_cards[ind + 1].CardId);
-
-        _imageCache.ResetImagesExcept(ids);
-        var h = (int)(MainWindow.Get().Height * 0.9);
-        foreach (var id in ids)
+        public InternalState(IReadOnlyList<T> cards)
         {
-            await Task.Yield();
-            if (token.IsCancellationRequested)
-                continue;
-
-            var image = _imageCache.GetImage(id);
-            if (image == null)
-            {
-                var card = _cardStorage.GetById(id)!;
-                image = await Task.Run(() =>
-                {
-                    using var imageStream = new MemoryStream(GetImage(card));
-                    return Bitmap.DecodeToHeight(imageStream, h);
-                });
-
-                await Task.Yield();
-                if (token.IsCancellationRequested)
-                    continue;
-
-                _imageCache.SetImage(id, image);
-            }
+            _cards = new(cards);
         }
-        await base.ChangeCard(cardItem, _imageCache.GetImage(cardItem.CardId));
-    }
+        public T? Card { get => _card; protected set => this.RaiseAndSetIfChanged(ref _card, value); }
+        private T? _card;
+        protected List<T> _cards;
 
-    public ICommand NextCardCommand { get; }
-    public ICommand PreviousCardCommand { get; }
+        protected Bitmap? _image;
+
+        public abstract Task ChangeCard(T card);
+        protected abstract byte[] GetImage(T item);
+
+        public override Task Load() => ChangeCard(_cards.First());
+        public override async Task Next()
+        {
+            var index = _cards.IndexOf(Card!) + 1;
+            if (index < _cards.Count)
+                await ChangeCard(_cards[index]);
+        }
+        public override async Task Previous()
+        {
+            var index = _cards.IndexOf(Card!) - 1;
+            if (index >= 0)
+                await ChangeCard(_cards[index]);
+        }
+    }
+    private class ExplorerState : InternalState<CardItemViewModel>
+    {
+        public ExplorerState(IReadOnlyList<CardItemViewModel> cards) : base(cards) { }
+
+        public override Bitmap? Image { get => _image ?? Card?.Image; set => this.RaiseAndSetIfChanged(ref _image, value); }
+        protected override byte[] GetImage(CardItemViewModel item) => item.Card.Image;
+
+        public override async Task ChangeCard(CardItemViewModel cardItem)
+        {
+            Card = cardItem;
+
+            var img = _image;
+            Image = null;
+            img?.Dispose();
+
+            var h = (int)(MainWindow.Get().Height * 0.9);
+            Image = await Task.Run(() =>
+            {
+                using var imageStream = new MemoryStream(GetImage(cardItem));
+                return Bitmap.DecodeToHeight(imageStream, h);
+            });
+        }
+    }
+    private class ShowState : InternalState<Card>
+    {
+        private static Random random = new Random();
+
+        public ShowState(IReadOnlyList<Card> cards, bool isRandomized) : base(cards)
+        {
+            if (isRandomized)
+                _cards = _cards.OrderBy(a => random.Next()).ToList();
+        }
+
+        public override Bitmap? Image { get => _image; set => this.RaiseAndSetIfChanged(ref _image, value, nameof(Image)); }
+        protected override byte[] GetImage(Card item) => item.Image;
+
+        public override async Task ChangeCard(Card cardItem)
+        {
+            var img = _image;
+
+            var h = (int)(MainWindow.Get().Height * 0.9);
+            Image = await Task.Run(() =>
+            {
+                using var imageStream = new MemoryStream(GetImage(cardItem));
+                return Bitmap.DecodeToHeight(imageStream, h);
+            });
+
+            Card = cardItem;
+            img?.Dispose();
+        }
+    }
 }

@@ -10,12 +10,8 @@ using Cards625.Avalonia.ViewModels.Interfaces;
 namespace Cards625.Avalonia.Utilities;
 internal static class Utils
 {
-    public static async Task LoadImages(CancellationTokenSource? tokenSource, IEnumerable<IPreviewImage>? previews)
+    public static async Task LoadImages(CancellationToken token, IEnumerable<IPreviewImage>? previews)
     {
-        tokenSource?.Cancel();
-        tokenSource = new();
-        var token = tokenSource.Token;
-
         if (previews == null)
             return;
 

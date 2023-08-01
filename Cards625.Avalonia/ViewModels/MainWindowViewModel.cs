@@ -28,7 +28,7 @@ public class MainWindowViewModel : ViewModelBase
         var res = new ExplorerViewModel();
         res.StartViewCommand.Subscribe(async _ =>
         {
-             var card = await StartInteraction.Handle(new(StartViewModel.Mode.Show)) as CardShowViewModel;
+             var card = await StartInteraction.Handle(new(StartViewModel.Mode.Show)) as CardViewModel;
              if (card == null)
                  return;
 

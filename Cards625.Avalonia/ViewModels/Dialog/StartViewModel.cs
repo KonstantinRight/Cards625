@@ -40,7 +40,7 @@ public class StartViewModel : ViewModelBase
             { Mode.Show, async () =>
                 {
                     var cards = _cardStorage.GetByCategories(categoriesDictionary.Where(x => x.Key.IsChecked).Select(x => x.Value));
-                    var card = new CardShowViewModel(cards, IsShowingText, IsRandomized);
+                    var card = new CardViewModel(cards, IsShowingText, IsRandomized);
                     await card.Load();
                     return card;
                 }

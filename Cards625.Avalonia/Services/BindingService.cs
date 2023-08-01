@@ -34,13 +34,13 @@ public class BindingService
         SetCommand(x => ArLeftCommand, explorer.PreviousImageCommand);
         SetCommand(x => ArRightCommand, explorer.NextImageCommand);
     }
-    public void Accept(CardShowViewModel cardShow)
+    public void Accept(CardViewModel card)
     {
         commands = new();
-        SetCommand(x => x.ArLeftCommand, ReactiveCommand.CreateFromTask(cardShow.Previous));
-        SetCommand(x => x.ArRightCommand, ReactiveCommand.CreateFromTask(cardShow.Next));
-        SetCommand(x => EscCommand, cardShow.CloseCommand);
-        SetCommand(x => SpaceCommand, cardShow.SwitchShowNameCommand);
+        SetCommand(x => x.ArLeftCommand, card.PreviousCardCommand);
+        SetCommand(x => x.ArRightCommand, card.NextCardCommand);
+        SetCommand(x => EscCommand, card.CloseCommand);
+        SetCommand(x => SpaceCommand, card.SwitchShowNameCommand);
     }
     public ICommand CtrlQCommand { get; }
     public ICommand CtrlWCommand { get; }

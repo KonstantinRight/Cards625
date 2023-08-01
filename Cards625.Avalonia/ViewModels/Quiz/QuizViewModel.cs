@@ -72,7 +72,10 @@ public class QuizViewModel : ViewModelBase, IDisposable
             _ => throw new InvalidOperationException()
         };
 
-        await Utils.LoadImages(imageTokenSource, answers.Where(x => x is IPreviewImage).Cast<IPreviewImage>());
+        imageTokenSource?.Cancel();
+        imageTokenSource = new();
+
+        await Utils.LoadImages(imageTokenSource.Token, answers.Where(x => x is IPreviewImage).Cast<IPreviewImage>());
 
         return question;
     }

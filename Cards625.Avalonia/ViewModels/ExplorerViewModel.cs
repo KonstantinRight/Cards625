@@ -16,7 +16,6 @@ using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.Services;
 using Cards625.Avalonia.ViewModels.Interfaces;
-using Cards625.Avalonia.Views;
 
 namespace Cards625.Avalonia.ViewModels;
 
@@ -169,7 +168,10 @@ public class ExplorerViewModel : ViewModelBase
     }
     private async void LoadImages()
     {
-        await Utilities.Utils.LoadImages(tokenSource, SelectedCards?.Cast<IPreviewImage>());
+        tokenSource?.Cancel();
+        tokenSource = new();
+
+        await Utilities.Utils.LoadImages(tokenSource.Token, SelectedCards?.Cast<IPreviewImage>());
     }
     private void UpdateTheme(string variant)
     {
