@@ -14,6 +14,7 @@ public class BindingService
         CtrlQCommand = CreateCommand(x => x.CtrlQCommand);
         CtrlWCommand = CreateCommand(x => x.CtrlWCommand);
         CtrlECommand = CreateCommand(x => x.CtrlECommand);
+        CtrlCCommand = CreateCommand(x => x.CtrlCCommand);
         EscCommand = CreateCommand(x => x.EscCommand);
         SpaceCommand = CreateCommand(x => x.SpaceCommand);
         ArUpCommand = CreateCommand(x => x.ArUpCommand);
@@ -27,8 +28,11 @@ public class BindingService
         SetCommand(x => CtrlQCommand, explorer.AddCategoryCommand);
         SetCommand(x => CtrlWCommand, explorer.AddCardOnlineCommand);
         SetCommand(x => CtrlECommand, explorer.AddCardOnlineCommand);
+
         SetCommand(x => EscCommand, explorer.CloseCommand);
         SetCommand(x => SpaceCommand, explorer.SwitchNameStateCommand);
+        SetCommand(x => CtrlCCommand, explorer.ClipboardCopyCommand);
+
         SetCommand(x => ArUpCommand, explorer.PreviousCategoryCommand);
         SetCommand(x => ArDownCommand, explorer.NextCategoryCommand);
         SetCommand(x => ArLeftCommand, explorer.PreviousImageCommand);
@@ -41,10 +45,12 @@ public class BindingService
         SetCommand(x => x.ArRightCommand, card.NextCardCommand);
         SetCommand(x => EscCommand, card.CloseCommand);
         SetCommand(x => SpaceCommand, card.SwitchShowNameCommand);
+        SetCommand(x => CtrlCCommand, card.ClipboardCopyCommand);
     }
     public ICommand CtrlQCommand { get; }
     public ICommand CtrlWCommand { get; }
     public ICommand CtrlECommand { get; }
+    public ICommand CtrlCCommand { get; }
     public ICommand EscCommand { get; }
     public ICommand SpaceCommand { get; }
     public ICommand ArUpCommand { get; }
@@ -69,8 +75,6 @@ public class BindingService
         }    
         return result;
     }
-    private ICommand GetCommand(Expression<Func<BindingService, ICommand>> property)
-        => GetCommand(GetPropertyInfo(property).Name);
     private void SetCommand(string property, ICommand command)
     {
         commands.Add(property, command);

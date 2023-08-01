@@ -41,7 +41,7 @@ public class CardViewModel : ViewModelBase
                           .ObserveOn(RxApp.MainThreadScheduler)
                           .ToProperty(this, x => x.Name, out _name);
     }
-    [MemberNotNull(nameof(CloseCommand), nameof(SwitchShowNameCommand), nameof(NextCardCommand), nameof(PreviousCardCommand), nameof(_image))]
+    [MemberNotNull(nameof(CloseCommand), nameof(SwitchShowNameCommand), nameof(NextCardCommand), nameof(PreviousCardCommand), nameof(_image), nameof(ClipboardCopyCommand))]
     public void SetFields(bool isShowingName)
     {
         _isShowingName = isShowingName;
@@ -51,6 +51,8 @@ public class CardViewModel : ViewModelBase
 
         NextCardCommand = ReactiveCommand.CreateFromTask(state.Next);
         PreviousCardCommand = ReactiveCommand.CreateFromTask(state.Previous);
+
+        ClipboardCopyCommand = ReactiveCommand.Create(ClipboardCopy);
 
         state.WhenAnyValue(x => x.Image)
              .ObserveOn(RxApp.MainThreadScheduler)
@@ -78,6 +80,14 @@ public class CardViewModel : ViewModelBase
 
     public ICommand NextCardCommand { get; private set; }
     public ICommand PreviousCardCommand { get; private set; }
+    public ICommand ClipboardCopyCommand { get; private set; }
+
+    public Interaction<string, Unit> CopyInteraction { get; } = new();
+
+    private async Task ClipboardCopy()
+    {
+        await CopyInteraction.Handle(Name!);
+    }
 
     public Task Next()
         => state.Next();

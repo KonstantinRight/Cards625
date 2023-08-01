@@ -47,6 +47,7 @@ public class ExplorerViewModel : ViewModelBase
 
         CloseCommand = ReactiveCommand.Create(Close);
         SwitchNameStateCommand = ReactiveCommand.Create(SwitchNameDisplay);
+        ClipboardCopyCommand = ReactiveCommand.Create(ClipboardCopy);
 
         StartViewCommand = ReactiveCommand.Create(() => { });
         StartQuizCommand = ReactiveCommand.Create(() => { });
@@ -114,6 +115,7 @@ public class ExplorerViewModel : ViewModelBase
     public ICommand OpenCardCommand { get; }
     public ICommand CloseCommand { get; }
     public ICommand SwitchNameStateCommand { get; }
+    public ICommand ClipboardCopyCommand { get; }
     public ICommand PreviousImageCommand { get; }
     public ICommand NextImageCommand { get; }
     public ICommand PreviousCategoryCommand { get; }
@@ -293,5 +295,10 @@ public class ExplorerViewModel : ViewModelBase
             _applicationSettings.IsShowingName = !_applicationSettings.IsShowingName;
             CardViewModel.IsShowingName = _applicationSettings.IsShowingName;
         }
+    }
+    private void ClipboardCopy()
+    {
+        if (CardViewModel != null)
+            CardViewModel.ClipboardCopyCommand.Execute(null);
     }
 }

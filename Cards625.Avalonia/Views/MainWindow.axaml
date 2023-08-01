@@ -21,6 +21,7 @@
 		<KeyBinding Gesture="Ctrl+Q" Command="{Binding Bindings.CtrlQCommand}"/>
 		<KeyBinding Gesture="Ctrl+W" Command="{Binding Bindings.CtrlWCommand}"/>
 		<KeyBinding Gesture="Ctrl+E" Command="{Binding Bindings.CtrlECommand}"/>
+		<KeyBinding Gesture="Ctrl+C" Command="{Binding Bindings.CtrlCCommand}"/>
 		
 		<KeyBinding Gesture="Space" Command="{Binding Bindings.SpaceCommand}"/>
 		<KeyBinding Gesture="Escape" Command="{Binding Bindings.EscCommand}"/>
