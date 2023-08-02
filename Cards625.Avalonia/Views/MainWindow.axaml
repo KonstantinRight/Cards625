@@ -18,9 +18,13 @@
 	<ContentControl Content="{Binding Page}"/>
 
 	<Window.KeyBindings>
-		<KeyBinding Gesture="Ctrl+Q" Command="{Binding Bindings.CtrlQCommand}"/>
-		<KeyBinding Gesture="Ctrl+W" Command="{Binding Bindings.CtrlWCommand}"/>
-		<KeyBinding Gesture="Ctrl+E" Command="{Binding Bindings.CtrlECommand}"/>
+		<KeyBinding Gesture="Alt+Ctrl+C" Command="{Binding Bindings.AltCtrlCCommand}"/>
+		<KeyBinding Gesture="Alt+Ctrl+W" Command="{Binding Bindings.AltCtrlWCommand}"/>
+		<KeyBinding Gesture="Alt+Ctrl+D" Command="{Binding Bindings.AltCtrlDCommand}"/>
+
+		<KeyBinding Gesture="Alt+Shift+S" Command="{Binding Bindings.AltShiftSCommand}"/>
+		<KeyBinding Gesture="Alt+Shift+Q" Command="{Binding Bindings.AltShiftQCommand}"/>
+
 		<KeyBinding Gesture="Ctrl+C" Command="{Binding Bindings.CtrlCCommand}"/>
 		
 		<KeyBinding Gesture="Space" Command="{Binding Bindings.SpaceCommand}"/>

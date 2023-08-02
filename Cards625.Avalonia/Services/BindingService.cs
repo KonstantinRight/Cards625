@@ -5,15 +5,18 @@ using System.Linq.Expressions;
 using System.Collections.Generic;
 using ReactiveUI;
 using Cards625.Avalonia.ViewModels;
+using Cards625.Avalonia.ViewModels.Quiz;
 
 namespace Cards625.Avalonia.Services;
 public class BindingService
 {
     public BindingService()
     {
-        CtrlQCommand = CreateCommand(x => x.CtrlQCommand);
-        CtrlWCommand = CreateCommand(x => x.CtrlWCommand);
-        CtrlECommand = CreateCommand(x => x.CtrlECommand);
+        AltCtrlCCommand = CreateCommand(x => x.AltCtrlCCommand);
+        AltCtrlWCommand = CreateCommand(x => x.AltCtrlWCommand);
+        AltCtrlDCommand = CreateCommand(x => x.AltCtrlDCommand);
+        AltShiftSCommand = CreateCommand(x => x.AltShiftSCommand);
+        AltShiftQCommand = CreateCommand(x => x.AltShiftQCommand);
         CtrlCCommand = CreateCommand(x => x.CtrlCCommand);
         EscCommand = CreateCommand(x => x.EscCommand);
         SpaceCommand = CreateCommand(x => x.SpaceCommand);
@@ -25,9 +28,12 @@ public class BindingService
     public void Accept(ExplorerViewModel explorer)
     {
         commands = new();
-        SetCommand(x => CtrlQCommand, explorer.AddCategoryCommand);
-        SetCommand(x => CtrlWCommand, explorer.AddCardOnlineCommand);
-        SetCommand(x => CtrlECommand, explorer.AddCardOnlineCommand);
+        SetCommand(x => AltCtrlCCommand, explorer.AddCategoryCommand);
+        SetCommand(x => AltCtrlWCommand, explorer.AddCardOnlineCommand);
+        SetCommand(x => AltCtrlDCommand, explorer.AddCardOfflineCommand);
+
+        SetCommand(x => AltShiftSCommand, explorer.StartViewCommand);
+        SetCommand(x => AltShiftQCommand, explorer.StartQuizCommand);
 
         SetCommand(x => EscCommand, explorer.CloseCommand);
         SetCommand(x => SpaceCommand, explorer.SwitchNameStateCommand);
@@ -47,9 +53,16 @@ public class BindingService
         SetCommand(x => SpaceCommand, card.SwitchShowNameCommand);
         SetCommand(x => CtrlCCommand, card.ClipboardCopyCommand);
     }
-    public ICommand CtrlQCommand { get; }
-    public ICommand CtrlWCommand { get; }
-    public ICommand CtrlECommand { get; }
+    public void Accept(QuizViewModel quiz)
+    {
+        commands = new();
+        SetCommand(x => x.EscCommand, quiz.CloseCommand);
+    }
+    public ICommand AltCtrlCCommand { get; }
+    public ICommand AltCtrlWCommand { get; }
+    public ICommand AltCtrlDCommand { get; }
+    public ICommand AltShiftSCommand { get; }
+    public ICommand AltShiftQCommand { get; }
     public ICommand CtrlCCommand { get; }
     public ICommand EscCommand { get; }
     public ICommand SpaceCommand { get; }

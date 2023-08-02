@@ -11,10 +11,15 @@ using Cards625.Core.Models;
 using Cards625.Avalonia.Views;
 using Cards625.Avalonia.Utilities;
 using Cards625.Avalonia.ViewModels.Interfaces;
+using Cards625.Avalonia.DependencyInjection;
+using Cards625.Avalonia.Services;
 
 namespace Cards625.Avalonia.ViewModels.Quiz;
 public class QuizViewModel : ViewModelBase, IDisposable
 {
+    [Inject]
+    private readonly BindingService _bindingService = null!;
+
     private readonly IReadOnlyList<Card> _cards;
     private readonly short _optionsNumber;
     private readonly AnswerMode _mode;
@@ -30,6 +35,8 @@ public class QuizViewModel : ViewModelBase, IDisposable
         enumerator = _cards.GetEnumerator();
 
         CloseCommand = ReactiveCommand.Create(() => { });
+        
+        _bindingService.Accept(this);
     }
 
     private CancellationTokenSource? imageTokenSource;
