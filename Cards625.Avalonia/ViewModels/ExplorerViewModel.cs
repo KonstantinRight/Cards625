@@ -228,25 +228,28 @@ public class ExplorerViewModel : ViewModelBase
         SelectedCategory = Categories.First();
     }
 
-    private async Task AddCardOnline()
-    {
-        var card = await AddCardInteraction.Handle(new(isOnline: true, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
-        AddCard(card);
-    }
+    private Task AddCardOnline() => AddCard(online: true);
 
-    private async Task AddCardOffline()
+    private Task AddCardOffline() => AddCard(online: false);
+    private async Task AddCard(bool online)
     {
-        var card = await AddCardInteraction.Handle(new(isOnline: false, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
-        AddCard(card);
-    }
-    private void AddCard(Card? card)
-    {
+        var card = await AddCardInteraction.Handle(new(isOnline: online, Categories.Select(x => x.Category).ToList(), SelectedCategory.Category));
         if (card != null)
         {
-            if (card.Category == null && SelectedCategory.Category.CategoryId == 0
-                || (SelectedCategory.Category.CategoryId == card.Category?.CategoryId))
+            var cardItem = CreateCardItem(card, true);
+            if (card.Category == null 
+                && SelectedCategory.Category.CategoryId == 0
+                || (SelectedCategory.Category.CategoryId == card.Category!.CategoryId))
             {
-                SelectedCards.Add(CreateCardItem(card, true));
+                SelectedCards.Add(cardItem);
+            }
+            if (CardViewModel != null)
+            {
+                var category = Categories.FirstOrDefault(x => x.Category.CategoryId == card.Category!.CategoryId);
+                if (category != null && category != SelectedCategory)
+                    SelectedCategory = category;
+                
+                await OpenCard(SelectedCards.First(x => x.Card.CardId == card.CardId));
             }
         }
     }
