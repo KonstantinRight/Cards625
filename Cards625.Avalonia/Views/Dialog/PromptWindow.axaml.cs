@@ -1,4 +1,6 @@
 using System;
+using Avalonia.Input;
+using Avalonia.Controls;
 using Avalonia.ReactiveUI;
 using ReactiveUI;
 using Cards625.Avalonia.ViewModels.Dialog;
@@ -10,6 +12,17 @@ public partial class PromptWindow : ReactiveWindow<PromptViewModel>
     {
         InitializeComponent();
 
+        var prompt = this.FindControl<TextBox>("Prompt");
+        if (prompt != null)
+            prompt.AttachedToVisualTree += (s, e) => prompt.Focus();
+
         this.WhenActivated(x => x(ViewModel!.ApplyCommand.Subscribe(Close)));
+    }
+    protected override void OnKeyDown(KeyEventArgs e)
+    {
+        if (e.Key == Key.Escape)
+            Close();
+
+        base.OnKeyDown(e);
     }
 }

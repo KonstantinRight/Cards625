@@ -13,12 +13,12 @@
 
 	<Border Padding="10">
 		<StackPanel Spacing="10">
-			<TextBox IsVisible="{Binding IsOnline}" Watermark="URL" Text="{Binding Url}"></TextBox>
+			<TextBox IsVisible="{Binding IsOnline}" Name="Url" Watermark="URL" Text="{Binding Url}"></TextBox>
 			<DockPanel IsVisible="{Binding !IsOnline}">
 				<Button DockPanel.Dock="Left" Content="Open" Command="{Binding OpenFileCommand}" Margin="0 0 10 0"/>
 				<TextBox Text="{Binding Path}" IsEnabled="false"/>
 			</DockPanel>
-			<TextBox Watermark="Name" Text="{Binding Name}"/>
+			<TextBox Watermark="Name" Text="{Binding Name}" Name="Name"/>
 			<ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
 				<ComboBox.ItemTemplate>
 					<DataTemplate>
@@ -26,7 +26,7 @@
 					</DataTemplate>
 				</ComboBox.ItemTemplate>
 			</ComboBox>
-			<Button Command="{Binding AddCardCommand}" IsEnabled="{Binding !AreFieldsEmpty}" HorizontalAlignment="Center">Add</Button>
+			<Button Command="{Binding AddCardCommand}" IsEnabled="{Binding !AreFieldsEmpty}" IsDefault="True" HorizontalAlignment="Center">Add</Button>
 			<ProgressBar IsIndeterminate="true" IsVisible="{Binding IsBusy}"/>
 		</StackPanel>
 	</Border>

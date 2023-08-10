@@ -13,7 +13,7 @@
 
 	<Border Padding="10">
 		<StackPanel Spacing="10">
-            <TextBox Text="{Binding Text}" Watermark="{Binding Placeholder}"/>
+            <TextBox Text="{Binding Text}" Watermark="{Binding Placeholder}" Name="Prompt"/>
             <Button Command="{Binding ApplyCommand}" IsEnabled="{Binding !IsFieldEmpty}" IsDefault="True" Content="{Binding ButtonText}" HorizontalAlignment="Center"></Button>
         </StackPanel>
 	</Border>

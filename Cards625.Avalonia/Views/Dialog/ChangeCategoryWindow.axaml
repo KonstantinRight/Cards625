@@ -13,14 +13,14 @@
 
 	<Border Padding="10">
 		<StackPanel Spacing="10">
-			<ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
+			<ComboBox Name="List" ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
 				<ComboBox.ItemTemplate>
 					<DataTemplate>
 						<TextBlock Text="{Binding Name}"/>
 					</DataTemplate>
 				</ComboBox.ItemTemplate>
 			</ComboBox>
-			<Button Command="{Binding ChangeCategoryCommand}" HorizontalAlignment="Center">Change</Button>
+			<Button Command="{Binding ChangeCategoryCommand}" IsDefault="True" HorizontalAlignment="Center">Change</Button>
 		</StackPanel>
 	</Border>
 </Window>
