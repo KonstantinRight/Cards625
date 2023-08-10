@@ -37,9 +37,6 @@ namespace Cards625.Core.Migrations
 
                     b.HasIndex("CategoryId");
 
-                    b.HasIndex("Name")
-                        .IsUnique();
-
                     b.ToTable("Cards");
                 });
 

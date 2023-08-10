@@ -1,8 +1,5 @@
-﻿using Microsoft.EntityFrameworkCore;
+﻿namespace Cards625.Core.Models;
 
-namespace Cards625.Core.Models;
-
-[Index(nameof(Name), IsUnique = true)]
 public class Card
 {
     public int CardId { get; set; }
