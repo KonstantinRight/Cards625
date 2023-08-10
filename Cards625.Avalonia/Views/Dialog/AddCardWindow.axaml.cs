@@ -15,7 +15,7 @@ public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
         InitializeComponent();
 
         this.WhenActivated(x => x(ViewModel!.FileInteraction.RegisterHandler(ShowFileDialog)));
-        this.WhenActivated(x => x(ViewModel!.AddCardCommand.Subscribe(Close!)));
+        this.WhenActivated(x => x(ViewModel!.ReturnCommand.Subscribe(Close!)));
         this.WhenActivated(x => x(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
         
         Closed += (s, e) => ViewModel?.Dispose();

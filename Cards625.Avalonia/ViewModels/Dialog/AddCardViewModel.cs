@@ -37,7 +37,8 @@ public class AddCardViewModel : ViewModelBase
             .ToProperty(this, x => x.AreFieldsEmpty, out _areFieldsEmpty);
         
         OpenFileCommand = ReactiveCommand.Create(OpenFile);
-        AddCardCommand = ReactiveCommand.CreateFromTask<Unit, Card?>(_ => AddCard());
+        AddCardCommand = ReactiveCommand.CreateFromTask(AddCard);
+        ReturnCommand = ReactiveCommand.Create<Card?, Card?>(Return);
     }
     public bool IsOnline { get; }
     public IReadOnlyCollection<Category> Categories { get; }
@@ -58,6 +59,7 @@ public class AddCardViewModel : ViewModelBase
 
     public Interaction<Unit, IStorageFile?> FileInteraction { get; } = new();
     public Interaction<string, Unit> AlertInteraction { get; } = new();
+    public ReactiveCommand<Card?, Card?> ReturnCommand  { get; }
     public ICommand OpenFileCommand  { get; }
     private async Task OpenFile()
     {
@@ -68,8 +70,8 @@ public class AddCardViewModel : ViewModelBase
         Path = HttpUtility.UrlDecode(file.Path.AbsolutePath);
         Name = System.IO.Path.GetFileNameWithoutExtension(file.Name);
     }
-    public ReactiveCommand<Unit, Card?> AddCardCommand  { get; }
-    private async Task<Card?> AddCard()
+    public ICommand AddCardCommand  { get; }
+    private async Task AddCard()
     {
         IsBusy = true;
         byte[] picture;
@@ -77,55 +79,66 @@ public class AddCardViewModel : ViewModelBase
 
         try
         {
-            if (IsOnline)
-            {
-                picture = await _httpClient!.GetByteArrayAsync(Url, token);
-            }
-            else
-            {
-                if (!File.Exists(Path))
-                {
-                    await AlertInteraction.Handle("File not found");
-                    return null;
-                }
-                picture = await File.ReadAllBytesAsync(Path, token);
-            }
-        }
-        catch (OperationCanceledException) 
-        {
-            return null;
-        }
-        catch (Exception ex)
-        {
-            await AlertInteraction.Handle(ex.Message);
-            return null;
-        }
-
-        if (token.IsCancellationRequested)
-            return null;
-
-        if (ValidateImage(picture))
-        {
-            var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name };
             try
             {
-                _cards.Add(card);
+                if (IsOnline)
+                {
+                    picture = await _httpClient!.GetByteArrayAsync(Url, token);
+                }
+                else
+                {
+                    if (!File.Exists(Path))
+                    {
+                        await AlertInteraction.Handle("File not found");
+                        return;
+                    }
+                    picture = await File.ReadAllBytesAsync(Path, token);
+                }
+            }
+            catch (OperationCanceledException) 
+            {
+                await ReturnCommand.Execute(null);
+                return;
             }
             catch (Exception ex)
             {
                 await AlertInteraction.Handle(ex.Message);
-                return null;
+                return;
             }
+
+            if (token.IsCancellationRequested)
+            {
+                await ReturnCommand.Execute(null);
+                return;
+            }
+
+            if (ValidateImage(picture))
+            {
+                var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name };
+                try
+                {
+                    _cards.Add(card);
+                }
+                catch (Exception ex)
+                {
+                    await AlertInteraction.Handle(ex.Message);
+                    return;
+                }
             
-            return card;
+                await ReturnCommand.Execute(card);
+            }
+            else
+            {
+                await AlertInteraction.Handle("Failed to load the image");
+                return;
+            }
         }
-        else
+        finally
         {
-            await AlertInteraction.Handle("Failed to load the image");
-            return null;
+            IsBusy = false;
         }
     }
-
+    private Card? Return(Card? card) => card;
     private bool ValidateImage(byte[] imageData)
     {
         try
