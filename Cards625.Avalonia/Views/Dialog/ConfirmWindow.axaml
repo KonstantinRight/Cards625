@@ -7,7 +7,7 @@
         Title="Confirmation"
 		
 		MinWidth="250"
-		SizeToContent="Height"
+		SizeToContent="WidthAndHeight"
         WindowStartupLocation="CenterOwner"
 		CanResize="False">
 
