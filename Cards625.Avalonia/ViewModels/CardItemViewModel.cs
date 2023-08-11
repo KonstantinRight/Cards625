@@ -1,11 +1,14 @@
 ﻿using System;
+using System.IO;
 using System.Linq;
+using System.Net.Http;
 using System.Reactive;
 using System.Reactive.Linq;
 using System.Windows.Input;
 using System.Threading;
 using System.Threading.Tasks;
 using Avalonia.Media.Imaging;
+using Avalonia.Platform.Storage;
 using ReactiveUI;
 using Cards625.Core.Models;
 using Cards625.Core.Services;
@@ -24,11 +27,15 @@ public class CardItemViewModel : ViewModelBase, IPreviewImage
     private readonly ICategoryStorage _categories = null!;
     [Inject]
     private readonly ImageCache _imageCache = null!;
+    [Inject]
+    private readonly HttpClient _httpClient = null!;
     public CardItemViewModel(Card card)
     {
         Card = card;
         _name = card.Name;        
 
+        ChangeCardOnlineCommand = ReactiveCommand.CreateFromTask(ChangeCardOnline);
+        ChangeCardOfflineCommand = ReactiveCommand.CreateFromTask(ChangeCardOffline);
         RenameCommand = ReactiveCommand.CreateFromTask(Rename);
         DeleteCommand = ReactiveCommand.CreateFromTask(Delete);
         ChangeCategoryCommand = ReactiveCommand.CreateFromTask(ChangeCategory);
@@ -49,10 +56,13 @@ public class CardItemViewModel : ViewModelBase, IPreviewImage
     public ICommand RenameCommand { get; }
     public ReactiveCommand<Unit, bool> DeleteCommand { get; }
     public ReactiveCommand<Unit, bool> ChangeCategoryCommand { get; }
+    public ICommand ChangeCardOnlineCommand { get; }
+    public ICommand ChangeCardOfflineCommand { get; }
     public ReactiveCommand<Unit, Unit> OpenCardCommand { get; }
     public Interaction<PromptViewModel, string?> PromptInteraction { get; } = new();
     public Interaction<ConfirmViewModel, bool?> ConfirmInteraction { get; } = new();
     public Interaction<ChangeCategoryViewModel, Category?> ChangeCategoryInteraction { get; } = new();
+    public Interaction<Unit, IStorageFile?> FileInteraction { get; } = new();
     public Interaction<string, Unit> AlertInteraction { get; } = new();
     private async Task Rename()
     {
@@ -108,5 +118,58 @@ public class CardItemViewModel : ViewModelBase, IPreviewImage
             return true;
         }
         return false;
+    }
+    private async Task ChangeCardOnline()
+    {
+        try
+        {
+            var prompt = await PromptInteraction.Handle(new("Load image", "URL", "Change", string.Empty));
+            if (prompt != null)
+            {
+                var image = await _httpClient!.GetByteArrayAsync(prompt);
+                await ChangeCard(image);
+            }
+        }
+        catch (Exception ex)
+        {
+            await AlertInteraction.Handle(ex.Message);
+        }
+    }
+    private async Task ChangeCardOffline()
+    {
+        try
+        {
+            var file = await FileInteraction.Handle(Unit.Default);
+            if (file == null)
+                return;
+        
+            await using (var stream = await file.OpenReadAsync())
+            {
+                using var memoryStream = new MemoryStream();
+                await stream.CopyToAsync(memoryStream);
+
+                await ChangeCard(memoryStream.ToArray());
+            }
+        }
+        catch (Exception ex)
+        {
+            await AlertInteraction.Handle(ex.Message);
+        }
+    }
+    private async Task ChangeCard(byte[] image)
+    {
+        if (Utils.ValidateImage(image))
+        {
+            Card.Image = image;
+            _cards.Update(Card);
+
+            _imageCache.RemovePreview(Card.CardId);
+            await LoadImage(default);
+        }
+        else
+        {
+            await AlertInteraction.Handle("Failed to load the image");
+            return;
+        }
     }
 }

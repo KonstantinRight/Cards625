@@ -11,6 +11,8 @@ internal class ImageCache
         => PreviewCache.ContainsKey(id) ? PreviewCache[id] : null;
     public void SetPreview(int id, Bitmap value)
         => PreviewCache.Add(id, value);
+    public void RemovePreview(int id)
+        => PreviewCache.Remove(id);
 
     private Dictionary<int, Bitmap> Cache { get; set; } = new();
     public Bitmap? GetImage(int id)

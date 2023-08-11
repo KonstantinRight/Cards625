@@ -8,9 +8,13 @@
 	<StackPanel Spacing="5" Width="100" Margin="10">
 		<StackPanel.ContextMenu>
 			<ContextMenu Name="ContextMenu">
+				<MenuItem Header="Change card">
+					<MenuItem Header="Online" Command="{Binding ChangeCardOnlineCommand}"/>
+					<MenuItem Header="Offline" Command="{Binding ChangeCardOfflineCommand}"/>
+				</MenuItem>
 				<MenuItem Header="Rename" Command="{Binding RenameCommand}" CommandParameter="{Binding This}"/>
-				<MenuItem Header="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding This}"/>
 				<MenuItem Header="Change Category" Command="{Binding ChangeCategoryCommand}" CommandParameter="{Binding This}"/>
+				<MenuItem Header="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding This}"/>
 			</ContextMenu>
 		</StackPanel.ContextMenu>
 		<Button Command="{Binding OpenCardCommand}">

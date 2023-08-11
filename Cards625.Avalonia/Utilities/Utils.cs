@@ -37,4 +37,18 @@ internal static class Utils
 
         return res;
     }
+
+    public static bool ValidateImage(byte[] imageData)
+    {
+        try
+        {
+            using var ms = new MemoryStream(imageData);
+            var bitmap = new Bitmap(ms);
+            return true;
+        }
+        catch
+        {
+            return false;
+        }
+    }
 }

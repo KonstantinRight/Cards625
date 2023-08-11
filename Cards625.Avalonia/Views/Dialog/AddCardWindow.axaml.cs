@@ -24,7 +24,7 @@ public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
                 this.FindControl<TextBox>("Name")?.Focus();
         });
 
-        this.WhenActivated(x => x(ViewModel!.FileInteraction.RegisterHandler(ShowFileDialog)));
+        this.WhenActivated(x => x(ViewModel!.FileInteraction.RegisterHandler(this.ShowCardDialog)));
         this.WhenActivated(x => x(ViewModel!.ReturnCommand.Subscribe(Close!)));
         this.WhenActivated(x => x(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
         
@@ -37,16 +37,5 @@ public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
             Close();
 
         base.OnKeyDown(e);
-    }
-
-    private async Task ShowFileDialog(InteractionContext<Unit, IStorageFile?> interaction)
-    {
-        var file = await StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions() 
-        {
-            Title = "Open Card", 
-            AllowMultiple = false, 
-            FileTypeFilter = new FilePickerFileType[] { FilePickerFileTypes.ImageAll, FilePickerFileTypes.All } 
-        });
-        interaction.SetOutput(file.FirstOrDefault());
     }
 }

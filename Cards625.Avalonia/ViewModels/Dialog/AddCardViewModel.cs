@@ -8,12 +8,12 @@ using System.Threading;
 using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Windows.Input;
-using Avalonia.Media.Imaging;
 using Avalonia.Platform.Storage;
 using ReactiveUI;
 using Cards625.Core.Models;
-using Cards625.Avalonia.DependencyInjection;
 using Cards625.Core.Services;
+using Cards625.Avalonia.DependencyInjection;
+using Cards625.Avalonia.Utilities;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public class AddCardViewModel : ViewModelBase
@@ -112,7 +112,7 @@ public class AddCardViewModel : ViewModelBase
                 return;
             }
 
-            if (ValidateImage(picture))
+            if (Utils.ValidateImage(picture))
             {
                 var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name };
                 try
@@ -139,19 +139,6 @@ public class AddCardViewModel : ViewModelBase
         }
     }
     private Card? Return(Card? card) => card;
-    private bool ValidateImage(byte[] imageData)
-    {
-        try
-        {
-            using var ms = new MemoryStream(imageData);
-            var bitmap = new Bitmap(ms);
-            return true;
-        }
-        catch
-        {
-            return false;
-        }
-    }
 
     public void Dispose()
     {
