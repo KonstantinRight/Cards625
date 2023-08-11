@@ -204,6 +204,11 @@ public class ExplorerViewModel : ViewModelBase
     private async Task AddCategory()
     {
         var name = await PromptInteraction.Handle(new("Add Category", "Category", "Add", string.Empty));
+        if (Categories.Any(x => x.Name == name))
+        {
+            await AlertInteraction.Handle("Category with this name already exists");
+            return;
+        }
         if (name != null)
         {
             var category = new Category() { Name = name };

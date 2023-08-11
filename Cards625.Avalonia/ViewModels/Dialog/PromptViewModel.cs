@@ -16,7 +16,7 @@ public class PromptViewModel : ViewModelBase
             .ObserveOn(RxApp.MainThreadScheduler)
             .ToProperty(this, x => x.IsFieldEmpty, out _isFieldEmpty);
 
-        ApplyCommand = ReactiveCommand.Create(() => Text);
+        ApplyCommand = ReactiveCommand.Create(() => Text.Trim());
     }
 
     public string Text { get => _text; set => this.RaiseAndSetIfChanged(ref _text, value); }

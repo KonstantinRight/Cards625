@@ -114,7 +114,7 @@ public class AddCardViewModel : ViewModelBase
 
             if (Utils.ValidateImage(picture))
             {
-                var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name };
+                var card = new Card() { Category = SelectedCategory, Image = picture, Name = Name.Trim() };
                 try
                 {
                     _cards.Add(card);
