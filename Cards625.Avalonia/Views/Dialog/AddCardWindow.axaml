@@ -1,9 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cards625.Avalonia.ViewModels.Dialog"
+        xmlns:models="using:Cards625.Core.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Cards625.Avalonia.Views.Dialog.AddCardWindow"
+        x:DataType="vm:AddCardViewModel"
         Title="Add Card"
 		CanResize="False"
 		
@@ -13,15 +16,15 @@
 
 	<Border Padding="10">
 		<StackPanel Spacing="10">
-			<TextBox IsVisible="{Binding IsOnline}" Name="Url" Watermark="URL" Text="{Binding Url}"></TextBox>
+			<TextBox IsVisible="{Binding IsOnline}" x:Name="Url" PlaceholderText="URL" Text="{Binding Url}"></TextBox>
 			<DockPanel IsVisible="{Binding !IsOnline}">
 				<Button DockPanel.Dock="Left" Content="Open" Command="{Binding OpenFileCommand}" Margin="0 0 10 0"/>
 				<TextBox Text="{Binding Path}" IsEnabled="false"/>
 			</DockPanel>
-			<TextBox Watermark="Name" Text="{Binding Name}" Name="Name"/>
+			<TextBox PlaceholderText="Name" Text="{Binding Name}" x:Name="CardName"/>
 			<ComboBox ItemsSource="{Binding Categories}" SelectedItem="{Binding SelectedCategory}" HorizontalAlignment="Stretch">
 				<ComboBox.ItemTemplate>
-					<DataTemplate>
+					<DataTemplate x:DataType="models:Category">
 						<TextBlock Text="{Binding Name}"/>
 					</DataTemplate>
 				</ComboBox.ItemTemplate>

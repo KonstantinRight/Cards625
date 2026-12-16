@@ -2,9 +2,10 @@ using System;
 using System.Linq;
 using System.Reactive;
 using System.Threading.Tasks;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Platform.Storage;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Avalonia.Controls;
 using Avalonia.Input;
@@ -16,17 +17,17 @@ public partial class AddCardWindow : ReactiveWindow<AddCardViewModel>
     {
         InitializeComponent();
 
-        this.WhenActivated(x =>
+        this.WhenActivated((ReactiveUI.Primitives.Reactive.Disposables.ContainerDisposable _) =>
         {
             if (ViewModel!.IsOnline)
                 this.FindControl<TextBox>("Url")?.Focus();
             else
-                this.FindControl<TextBox>("Name")?.Focus();
+                this.FindControl<TextBox>("CardName")?.Focus();
         });
 
-        this.WhenActivated(x => x(ViewModel!.FileInteraction.RegisterHandler(this.ShowCardDialog)));
-        this.WhenActivated(x => x(ViewModel!.ReturnCommand.Subscribe(Close!)));
-        this.WhenActivated(x => x(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.FileInteraction.RegisterHandler(this.ShowCardDialog)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.ReturnCommand.Subscribe(Close!)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
         
         Closed += (s, e) => ViewModel?.Dispose();
     }

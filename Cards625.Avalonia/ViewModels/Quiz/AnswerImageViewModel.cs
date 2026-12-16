@@ -2,7 +2,8 @@
 using System.Threading.Tasks;
 using Avalonia.Media;
 using Avalonia.Media.Imaging;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Core.Models;
 using Cards625.Avalonia.Services;
 using Cards625.Avalonia.Utilities;

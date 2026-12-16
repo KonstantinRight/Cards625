@@ -8,7 +8,8 @@ using System.Collections.Generic;
 using System.Diagnostics.CodeAnalysis;
 using System.Windows.Input;
 using Avalonia.Media.Imaging;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Core.Models;
 using Cards625.Avalonia.Views;
 using Cards625.Avalonia.Services;
@@ -27,7 +28,7 @@ public class CardViewModel : ViewModelBase
         SetFields(isShowingName);
         
         ((ExplorerState)state).WhenAnyValue(x => x.Card, x => x?.Name)
-                              .ObserveOn(RxApp.MainThreadScheduler)
+                              .ObserveOn(RxSchedulers.MainThreadScheduler)
                               .ToProperty(this, x => x.Name, out _name);
     }
     public CardViewModel(IReadOnlyList<Card> cards, bool isShowingName, bool isRandomized)
@@ -38,7 +39,7 @@ public class CardViewModel : ViewModelBase
         _bindingService.Accept(this);
 
         ((ShowState)state).WhenAnyValue(x => x.Card, x => x?.Name)
-                          .ObserveOn(RxApp.MainThreadScheduler)
+                          .ObserveOn(RxSchedulers.MainThreadScheduler)
                           .ToProperty(this, x => x.Name, out _name);
     }
     [MemberNotNull(nameof(CloseCommand), nameof(SwitchShowNameCommand), nameof(NextCardCommand), nameof(PreviousCardCommand), nameof(_image), nameof(ClipboardCopyCommand))]
@@ -55,7 +56,7 @@ public class CardViewModel : ViewModelBase
         ClipboardCopyCommand = ReactiveCommand.Create(ClipboardCopy);
 
         state.WhenAnyValue(x => x.Image)
-             .ObserveOn(RxApp.MainThreadScheduler)
+             .ObserveOn(RxSchedulers.MainThreadScheduler)
              .ToProperty(this, x => x.Image, out _image);
     }
     public Task Load()
@@ -99,7 +100,7 @@ public class CardViewModel : ViewModelBase
         _image?.Dispose();
     }
 
-    private abstract class InternalState : ReactiveObject
+    internal abstract class InternalState : ReactiveObject
     {
         public abstract Task Load();
         public abstract Task Next();
@@ -107,7 +108,7 @@ public class CardViewModel : ViewModelBase
 
         public abstract Bitmap? Image { get; set; }
     }
-    private abstract class InternalState<T> : InternalState where T : class
+    internal abstract class InternalState<T> : InternalState where T : class
     {
         public InternalState(IReadOnlyList<T> cards)
         {
@@ -136,7 +137,7 @@ public class CardViewModel : ViewModelBase
                 await ChangeCard(_cards[index]);
         }
     }
-    private class ExplorerState : InternalState<CardItemViewModel>
+    internal class ExplorerState : InternalState<CardItemViewModel>
     {
         public ExplorerState(IReadOnlyList<CardItemViewModel> cards) : base(cards) { }
 
@@ -159,7 +160,7 @@ public class CardViewModel : ViewModelBase
             });
         }
     }
-    private class ShowState : InternalState<Card>
+    internal class ShowState : InternalState<Card>
     {
         private static Random random = new Random();
 

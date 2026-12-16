@@ -9,7 +9,8 @@ using System.Threading.Tasks;
 using System.Collections.Generic;
 using System.Windows.Input;
 using Avalonia.Platform.Storage;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Core.Models;
 using Cards625.Core.Services;
 using Cards625.Avalonia.DependencyInjection;
@@ -33,7 +34,7 @@ public class AddCardViewModel : ViewModelBase
             .WhenAnyValue(x => x.Name, x => x.Url, x => x.Path, (name, url, path) => string.IsNullOrWhiteSpace(name)
                                                                                     ||  (string.IsNullOrWhiteSpace(url) &&
                                                                                          string.IsNullOrWhiteSpace(path)))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .ToProperty(this, x => x.AreFieldsEmpty, out _areFieldsEmpty);
         
         OpenFileCommand = ReactiveCommand.Create(OpenFile);

@@ -3,7 +3,8 @@ using System.Reflection;
 using System.Windows.Input;
 using System.Linq.Expressions;
 using System.Collections.Generic;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.ViewModels;
 using Cards625.Avalonia.ViewModels.Quiz;
 

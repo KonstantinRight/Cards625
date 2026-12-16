@@ -1,9 +1,12 @@
 <Window xmlns="https://github.com/avaloniaui"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:vm="using:Cards625.Avalonia.ViewModels.Dialog"
+        xmlns:models="using:Cards625.Avalonia.Models"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
         x:Class="Cards625.Avalonia.Views.Dialog.StartWindow"
+        x:DataType="vm:StartViewModel"
         Title="Setup"
 		CanResize="False"
 		
@@ -34,7 +37,7 @@
 							</ItemsPanelTemplate>
 						</ItemsControl.ItemsPanel>
 						<ItemsControl.ItemTemplate>
-							<DataTemplate>
+							<DataTemplate x:DataType="models:Chip">
 								<Button CornerRadius="50" Command="{Binding CheckCommand}">
 									<StackPanel Orientation="Horizontal">
 										<PathIcon IsVisible="{Binding IsChecked}" Data="{StaticResource checkmark_regular}"/>

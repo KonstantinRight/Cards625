@@ -1,9 +1,10 @@
 using System;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia;
 using Avalonia.Controls.ApplicationLifetimes;
 using Cards625.Avalonia.ViewModels;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.Views.Dialog;
 using Cards625.Avalonia.ViewModels.Dialog;
 
@@ -14,8 +15,8 @@ public partial class MainWindow : ReactiveWindow<MainWindowViewModel>
     {
         InitializeComponent();
 
-        this.WhenActivated(x => x(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.StartInteraction)));
-        this.WhenActivated(x => x(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.QuizInteraction)));
+        this.WhenActivated(disposables => disposables.Add(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.StartInteraction)));
+        this.WhenActivated(disposables => disposables.Add(this.Register<StartWindow, StartViewModel, ViewModelBase?>(ViewModel!.QuizInteraction)));
     }
     public static MainWindow Get()
     {

@@ -4,7 +4,7 @@ using Avalonia.Media.Imaging;
 namespace Cards625.Avalonia.ViewModels.Quiz;
 internal class QuestionImageViewModel : QuestionViewModelBase
 {
-    public Bitmap Image { get; }
+    public override Bitmap? Image { get; }
     public QuestionImageViewModel(Bitmap bitmap, IEnumerable<AnswerViewModelBase> answers) : base(answers)
     {
         Image = bitmap;
@@ -12,6 +12,6 @@ internal class QuestionImageViewModel : QuestionViewModelBase
     public override void Dispose()
     {
         base.Dispose();
-        Image.Dispose();
+        Image?.Dispose();
     }
 }

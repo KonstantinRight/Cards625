@@ -1,8 +1,9 @@
 using System;
 using Avalonia.Input;
 using Avalonia.Controls;
-using Avalonia.ReactiveUI;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.Views.Dialog;
@@ -16,7 +17,7 @@ public partial class ChangeCategoryWindow : ReactiveWindow<ChangeCategoryViewMod
         if (list != null)
             list.AttachedToVisualTree += (s, e) => list.Focus();
 
-        this.WhenActivated(x => x(ViewModel!.ChangeCategoryCommand.Subscribe(Close)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.ChangeCategoryCommand.Subscribe(Close)));
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {

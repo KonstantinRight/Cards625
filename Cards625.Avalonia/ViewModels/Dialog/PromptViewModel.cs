@@ -1,6 +1,7 @@
 ﻿using System.Reactive;
 using System.Reactive.Linq;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public class PromptViewModel : ViewModelBase
@@ -13,7 +14,7 @@ public class PromptViewModel : ViewModelBase
         ButtonText = buttonText;
 
         this.WhenAnyValue(x => x.Text, string.IsNullOrWhiteSpace)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .ToProperty(this, x => x.IsFieldEmpty, out _isFieldEmpty);
 
         ApplyCommand = ReactiveCommand.Create(() => Text.Trim());

@@ -1,7 +1,8 @@
 ﻿using System;
 using System.Reactive;
 using Avalonia.Media;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace Cards625.Avalonia.ViewModels.Quiz;
 

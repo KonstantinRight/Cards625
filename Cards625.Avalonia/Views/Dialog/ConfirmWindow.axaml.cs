@@ -1,7 +1,8 @@
 using System;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
 using Avalonia.Input;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.ViewModels.Dialog;
 
 namespace Cards625.Avalonia.Views.Dialog;
@@ -11,8 +12,8 @@ public partial class ConfirmWindow : ReactiveWindow<ConfirmViewModel>
     {
         InitializeComponent();
 
-        this.WhenActivated(x => x(ViewModel!.OkCommand.Subscribe(Send)));
-        this.WhenActivated(x => x(ViewModel!.CancelCommand.Subscribe(Send)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.OkCommand.Subscribe(Send)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.CancelCommand.Subscribe(Send)));
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {

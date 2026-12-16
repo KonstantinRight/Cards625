@@ -1,5 +1,6 @@
-using Avalonia.ReactiveUI;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Core.Models;
 using Cards625.Avalonia.Views.Dialog;
 using Cards625.Avalonia.ViewModels;
@@ -12,9 +13,9 @@ public partial class ExplorerView : ReactiveUserControl<ExplorerViewModel>
     {
         InitializeComponent();
 
-        this.WhenActivated(x => x(this.Register<AddCardWindow, AddCardViewModel, Card?>(ViewModel!.AddCardInteraction)));
-        this.WhenActivated(x => x(this.Register<PromptWindow, PromptViewModel, string?>(ViewModel!.PromptInteraction)));
-        this.WhenActivated(x => x(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
+        this.WhenActivated(disposables => disposables.Add(this.Register<AddCardWindow, AddCardViewModel, Card?>(ViewModel!.AddCardInteraction)));
+        this.WhenActivated(disposables => disposables.Add(this.Register<PromptWindow, PromptViewModel, string?>(ViewModel!.PromptInteraction)));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.AlertInteraction.RegisterHandler(this.ShowMessage)));
 
         Loaded += (s, e) => Focus();
     }

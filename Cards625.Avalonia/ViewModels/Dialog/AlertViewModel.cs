@@ -1,5 +1,6 @@
 ﻿using System.Reactive;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;
 public class AlertViewModel : ViewModelBase

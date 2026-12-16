@@ -3,17 +3,18 @@ using System.Linq;
 using System.Reactive;
 using System.Threading.Tasks;
 using Avalonia.Controls;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.Views;
 using Cards625.Avalonia.Views.Dialog;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Avalonia.Platform.Storage;
-using Avalonia.ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
 
 namespace Cards625.Avalonia;
 public static class Extensions
 {
-    public static async Task ShowMessage(this Control view, InteractionContext<string, Unit> handler)
+    public static async Task ShowMessage(this Control view, IInteractionContext<string, Unit> handler)
     {
         await view.ShowMessage(handler.Input);
         handler.SetOutput(Unit.Default);
@@ -28,7 +29,7 @@ public static class Extensions
     }
     public static IDisposable Register<TWindow, TInput, TOutput>(this Control view, Window recipient, Interaction<TInput, TOutput> interaction)
         where TWindow : Window, new()
-        => interaction.RegisterHandler(async (InteractionContext<TInput, TOutput> interaction) =>
+        => interaction.RegisterHandler(async (IInteractionContext<TInput, TOutput> interaction) =>
         {
             var dialog = new TWindow();
             dialog.DataContext = interaction.Input;
@@ -43,7 +44,7 @@ public static class Extensions
         return view.Register<TWindow, TInput, TOutput>(MainWindow.Get(), interaction);
     }
 
-    public static async Task ShowCardDialog(this Control view, InteractionContext<Unit, IStorageFile?> interaction)
+    public static async Task ShowCardDialog(this Control view, IInteractionContext<Unit, IStorageFile?> interaction)
     {
         var window = TopLevel.GetTopLevel(view);
         var file = await window!.StorageProvider.OpenFilePickerAsync(new FilePickerOpenOptions()

@@ -4,8 +4,10 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
              x:Class="Cards625.Avalonia.Views.Quiz.QuizView"
+             x:DataType="vm:QuizViewModel"
 			 
              xmlns:quiz="clr-namespace:Cards625.Avalonia.ViewModels.Quiz"
+             xmlns:vm="using:Cards625.Avalonia.ViewModels.Quiz"
              xmlns:converters="clr-namespace:Cards625.Avalonia.Converters"
 			 >
 
@@ -53,7 +55,7 @@
 				</Style>
 			</Panel.Styles>
 			<Panel>
-				<ItemsControl ItemsSource="{Binding Question.Answers}" IsEnabled="{Binding IsActive}" VerticalAlignment="Center" HorizontalAlignment="Center">
+				<ItemsControl ItemsSource="{Binding Question.Answers}" VerticalAlignment="Center" HorizontalAlignment="Center">
 					<ItemsControl.Resources>
 						<converters:HeightToSizeConverter x:Key="heightSizeConverter"/>
 					</ItemsControl.Resources>
@@ -63,7 +65,7 @@
 						</ItemsPanelTemplate>
 					</ItemsControl.ItemsPanel>
 					<ItemsControl.DataTemplates>
-						<DataTemplate DataType="quiz:AnswerTextViewModel">
+						<DataTemplate DataType="quiz:AnswerTextViewModel" x:DataType="quiz:AnswerTextViewModel">
 							<Button Command="{Binding ClickCommand}" Margin="0 0 20 0">
 								<TextBlock
 									Foreground="{Binding Color}"
@@ -73,7 +75,7 @@
 									FontSize="{Binding $parent[3].Bounds.Height, Converter={StaticResource heightSizeConverter}, ConverterParameter=0.3}" />
 							</Button>
 						</DataTemplate>
-						<DataTemplate DataType="quiz:AnswerImageViewModel">
+						<DataTemplate DataType="quiz:AnswerImageViewModel" x:DataType="quiz:AnswerImageViewModel">
 							<Button Command="{Binding ClickCommand}" Margin="0 0 20 0">
 								<Button.Template>
 									<ControlTemplate TargetType="{x:Type Button}">

@@ -1,6 +1,7 @@
 using System;
-using Avalonia.ReactiveUI;
-using ReactiveUI;
+using ReactiveUI.Avalonia.Reactive;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Avalonia.Input;
 
@@ -11,7 +12,7 @@ public partial class AlertWindow : ReactiveWindow<AlertViewModel>
     {
         InitializeComponent();
 
-        this.WhenActivated(x => x(ViewModel!.OkCommand.Subscribe(_ => { Close(); })));
+        this.WhenActivated(disposables => disposables.Add(ViewModel!.OkCommand.Subscribe(_ => { Close(); })));
     }
     protected override void OnKeyDown(KeyEventArgs e)
     {

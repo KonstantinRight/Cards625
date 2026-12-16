@@ -1,6 +1,7 @@
 ﻿using System.Reactive;
 using System.Collections.Generic;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using Cards625.Core.Models;
 
 namespace Cards625.Avalonia.ViewModels.Dialog;

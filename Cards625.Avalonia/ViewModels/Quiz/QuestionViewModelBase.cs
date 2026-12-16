@@ -1,10 +1,14 @@
 ﻿using System;
 using System.Collections.Generic;
-using ReactiveUI;
+using Avalonia.Media.Imaging;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace Cards625.Avalonia.ViewModels.Quiz;
 public abstract class QuestionViewModelBase : ViewModelBase, IDisposable
 {
+    public virtual Bitmap? Image => null;
+    public virtual string? Name => null;
     public QuestionViewModelBase(IEnumerable<AnswerViewModelBase> answers)
     {
         _answers = answers;

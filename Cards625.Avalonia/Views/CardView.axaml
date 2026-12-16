@@ -3,8 +3,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:converters="clr-namespace:Cards625.Avalonia.Converters"
+             xmlns:vm="using:Cards625.Avalonia.ViewModels"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="Cards625.Avalonia.Views.CardView">
+             x:Class="Cards625.Avalonia.Views.CardView"
+             x:DataType="vm:CardViewModel">
 
 	<Grid RowDefinitions="65, 3*, *">
 		<Grid.Background>

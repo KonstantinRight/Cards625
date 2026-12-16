@@ -7,7 +7,7 @@ using Cards625.Avalonia.Views;
 namespace Cards625.Avalonia.Services;
 internal class ApplicationSettings
 {
-    private readonly NameValueCollection _settings = ConfigurationManager.AppSettings;
+    private static NameValueCollection Settings => ConfigurationManager.AppSettings;
     
     private const string KeyTheme = "Theme";
     private const string ValueDefault = "Default";
@@ -26,7 +26,7 @@ internal class ApplicationSettings
     public bool IsShowingName { get; set; } = true;
     public string Theme
     {
-        get => _settings[KeyTheme]!;
+        get => Settings[KeyTheme] ?? ValueDefault;
         set 
         {
             UpdateTheme(value); 

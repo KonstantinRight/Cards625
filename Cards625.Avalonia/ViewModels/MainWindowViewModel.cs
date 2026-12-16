@@ -4,7 +4,8 @@ using Cards625.Avalonia.DependencyInjection;
 using Cards625.Avalonia.Services;
 using Cards625.Avalonia.ViewModels.Dialog;
 using Cards625.Avalonia.ViewModels.Quiz;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 
 namespace Cards625.Avalonia.ViewModels;
 

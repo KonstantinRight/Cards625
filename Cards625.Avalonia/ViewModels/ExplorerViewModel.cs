@@ -7,7 +7,8 @@ using System.Threading.Tasks;
 using System.Windows.Input;
 using System.Collections.ObjectModel;
 using System.Collections.Specialized;
-using ReactiveUI;
+using ReactiveUI.Binding.Reactive;
+using ReactiveUI.Reactive;
 using DynamicData;
 using DynamicData.Binding;
 using Cards625.Core.Models;
@@ -54,7 +55,7 @@ public class ExplorerViewModel : ViewModelBase
 
         Categories = new();
         Categories.ObserveCollectionChanges()
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Where(args => args.EventArgs.Action is
                 NotifyCollectionChangedAction.Add or
                 NotifyCollectionChangedAction.Remove or
@@ -74,11 +75,11 @@ public class ExplorerViewModel : ViewModelBase
         _selectedCategory = Categories.First();
 
         this.WhenAnyValue(x => x.SelectedCategory, x => FilterCards(x.Category))
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .ToProperty(this, x => x.SelectedCards, out _selectedCards);
 
         this.WhenAnyValue(x => x.SelectedCards)
-            .ObserveOn(RxApp.MainThreadScheduler)
+            .ObserveOn(RxSchedulers.MainThreadScheduler)
             .Do(_ => LoadImages())
             .Subscribe();
 

@@ -1,20 +1,22 @@
 <UserControl xmlns="https://github.com/avaloniaui"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:vm="using:Cards625.Avalonia.ViewModels"
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignWidth="800" d:DesignHeight="450"
-             x:Class="Cards625.Avalonia.Views.CardItemView">
+             x:Class="Cards625.Avalonia.Views.CardItemView"
+             x:DataType="vm:CardItemViewModel">
 
 	<StackPanel Spacing="5" Width="100" Margin="10">
 		<StackPanel.ContextMenu>
-			<ContextMenu Name="ContextMenu">
+			<ContextMenu>
 				<MenuItem Header="Change card">
 					<MenuItem Header="Online" Command="{Binding ChangeCardOnlineCommand}"/>
 					<MenuItem Header="Offline" Command="{Binding ChangeCardOfflineCommand}"/>
 				</MenuItem>
-				<MenuItem Header="Rename" Command="{Binding RenameCommand}" CommandParameter="{Binding This}"/>
-				<MenuItem Header="Change Category" Command="{Binding ChangeCategoryCommand}" CommandParameter="{Binding This}"/>
-				<MenuItem Header="Delete" Command="{Binding DeleteCommand}" CommandParameter="{Binding This}"/>
+				<MenuItem Header="Rename" Command="{Binding RenameCommand}"/>
+				<MenuItem Header="Change Category" Command="{Binding ChangeCategoryCommand}"/>
+				<MenuItem Header="Delete" Command="{Binding DeleteCommand}"/>
 			</ContextMenu>
 		</StackPanel.ContextMenu>
 		<Button Command="{Binding OpenCardCommand}">
