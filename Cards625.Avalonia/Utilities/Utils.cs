@@ -30,7 +30,7 @@ internal static class Utils
             using var imageStream = new MemoryStream(card.Image);
             res = await Task.Run(() => Bitmap.DecodeToHeight(imageStream, Consts.PreviewSize * 2), token);
 
-            imageCache.SetPreview(card.CardId, res);
+            res = imageCache.SetPreview(card.CardId, res);
         }
         else
             res = cached;

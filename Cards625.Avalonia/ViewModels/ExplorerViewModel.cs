@@ -1,4 +1,5 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Reactive;
 using System.Reactive.Linq;
@@ -79,8 +80,9 @@ public class ExplorerViewModel : ViewModelBase
             .ToProperty(this, x => x.SelectedCards, out _selectedCards);
 
         this.WhenAnyValue(x => x.SelectedCards)
+            .Where(cards => cards != null)
             .ObserveOn(RxSchedulers.MainThreadScheduler)
-            .Do(_ => LoadImages())
+            .Do(LoadImages)
             .Subscribe();
 
         _bindingService.Accept(this);
@@ -169,12 +171,12 @@ public class ExplorerViewModel : ViewModelBase
         CloseCard();
         return new(_cards.GetByCategory(category).Select(CreateCardItem));
     }
-    private async void LoadImages()
+    private async void LoadImages(IEnumerable<CardItemViewModel> cards)
     {
         tokenSource?.Cancel();
         tokenSource = new();
 
-        await Utilities.Utils.LoadImages(tokenSource.Token, SelectedCards?.Cast<IPreviewImage>());
+        await Utilities.Utils.LoadImages(tokenSource.Token, cards.Cast<IPreviewImage>());
     }
     private void UpdateTheme(string variant)
     {
